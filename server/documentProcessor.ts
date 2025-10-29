@@ -1,9 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { createWorker } from 'tesseract.js';
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
-const pdfParseModule = require('pdf-parse');
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { invokeLLM } from './_core/llm';
 import { getDb } from './db';
@@ -20,13 +18,30 @@ interface ProcessingResult {
 }
 
 /**
- * Extract text from PDF files
+ * Extract text from PDF files using pdf.js
  */
 async function extractTextFromPDF(filePath: string): Promise<string> {
   try {
     const dataBuffer = await fs.readFile(filePath);
-    const data = await pdfParseModule(dataBuffer);
-    return data.text;
+    const uint8Array = new Uint8Array(dataBuffer);
+    
+    // Load PDF document
+    const loadingTask = pdfjsLib.getDocument({ data: uint8Array });
+    const pdfDocument = await loadingTask.promise;
+    
+    let fullText = '';
+    
+    // Extract text from each page
+    for (let pageNum = 1; pageNum <= pdfDocument.numPages; pageNum++) {
+      const page = await pdfDocument.getPage(pageNum);
+      const textContent = await page.getTextContent();
+      const pageText = textContent.items
+        .map((item: any) => item.str)
+        .join(' ');
+      fullText += pageText + '\n';
+    }
+    
+    return fullText.trim();
   } catch (error) {
     console.error('PDF text extraction error:', error);
     throw new Error('Failed to extract text from PDF');

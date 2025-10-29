@@ -150,3 +150,8 @@
 ## Current Bugs (Fixed)
 - [x] File upload not adding documents to processing queue - FIXED: file type filter was too restrictive
 - [x] Uploaded documents not appearing in case documents list - FIXED: now showing queue items in documents page with "Process Now" button
+
+
+## New Bugs (Fixed)
+- [x] "Process Now" button fails with "Text extraction failed" error - FIXED: switched from pdf-parse to pdfjs-dist
+- [x] Document processing pipeline not working for PDF files - FIXED: using Mozilla PDF.js library now
