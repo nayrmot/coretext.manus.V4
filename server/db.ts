@@ -89,4 +89,246 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// CoreText Database Helpers
+
+import { cases, caseAssignments, documentCategories, documents, systemSettings, processingQueue, InsertCase, InsertCaseAssignment, InsertDocumentCategory, InsertDocument, InsertSystemSetting, InsertProcessingQueueItem } from "../drizzle/schema";
+import { and, desc } from "drizzle-orm";
+
+/**
+ * Case Management
+ */
+export async function createCase(caseData: InsertCase) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(cases).values(caseData);
+  return result;
+}
+
+export async function getCaseById(caseId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select().from(cases).where(eq(cases.id, caseId)).limit(1);
+  return result[0] || null;
+}
+
+export async function getCasesForUser(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Get cases where user is assigned
+  const result = await db
+    .select({
+      case: cases,
+      assignment: caseAssignments,
+    })
+    .from(cases)
+    .leftJoin(caseAssignments, eq(cases.id, caseAssignments.caseId))
+    .where(eq(caseAssignments.userId, userId))
+    .orderBy(desc(cases.updatedAt));
+  
+  return result.map(r => ({ ...r.case, userRole: r.assignment?.role }));
+}
+
+export async function getAllCases() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(cases).orderBy(desc(cases.updatedAt));
+}
+
+export async function updateCase(caseId: number, updates: Partial<InsertCase>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(cases).set(updates).where(eq(cases.id, caseId));
+}
+
+/**
+ * Case Assignments
+ */
+export async function assignUserToCase(assignment: InsertCaseAssignment) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(caseAssignments).values(assignment);
+}
+
+export async function getUsersForCase(caseId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const result = await db
+    .select({
+      user: users,
+      assignment: caseAssignments,
+    })
+    .from(caseAssignments)
+    .leftJoin(users, eq(caseAssignments.userId, users.id))
+    .where(eq(caseAssignments.caseId, caseId));
+  
+  return result.map(r => ({ ...r.user, caseRole: r.assignment.role }));
+}
+
+/**
+ * Document Categories
+ */
+export async function createDocumentCategory(category: InsertDocumentCategory) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(documentCategories).values(category);
+  return result;
+}
+
+export async function getCategoriesForCase(caseId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db
+    .select()
+    .from(documentCategories)
+    .where(eq(documentCategories.caseId, caseId))
+    .orderBy(documentCategories.categoryNumber);
+}
+
+export async function initializeDefaultCategories(caseId: number) {
+  const defaultCategories = [
+    { categoryNumber: "01", categoryName: "Medical Records" },
+    { categoryNumber: "02", categoryName: "Medical Bills" },
+    { categoryNumber: "03", categoryName: "Legal Pleadings" },
+    { categoryNumber: "04", categoryName: "Correspondence" },
+    { categoryNumber: "05", categoryName: "Discovery Documents" },
+    { categoryNumber: "06", categoryName: "Expert Reports" },
+    { categoryNumber: "07", categoryName: "Photographs" },
+  ];
+  
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  for (const cat of defaultCategories) {
+    await db.insert(documentCategories).values({
+      caseId,
+      ...cat,
+      isDefault: 1,
+      isApproved: 1,
+    });
+  }
+}
+
+/**
+ * Documents
+ */
+export async function createDocument(doc: InsertDocument) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(documents).values(doc);
+  return result;
+}
+
+export async function getDocumentsForCase(caseId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db
+    .select({
+      document: documents,
+      category: documentCategories,
+    })
+    .from(documents)
+    .leftJoin(documentCategories, eq(documents.categoryId, documentCategories.id))
+    .where(eq(documents.caseId, caseId))
+    .orderBy(desc(documents.createdAt));
+}
+
+export async function searchDocuments(caseId: number, searchTerm: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Simple text search - can be enhanced with full-text search later
+  return await db
+    .select()
+    .from(documents)
+    .where(
+      and(
+        eq(documents.caseId, caseId),
+        // Add text search condition here
+      )
+    );
+}
+
+/**
+ * System Settings
+ */
+export async function getSystemSetting(key: string) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db
+    .select()
+    .from(systemSettings)
+    .where(eq(systemSettings.settingKey, key))
+    .limit(1);
+  
+  return result[0] || null;
+}
+
+export async function setSystemSetting(key: string, value: string, isEncrypted: boolean = false, userId?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Check if setting exists
+  const existing = await getSystemSetting(key);
+  
+  if (existing) {
+    await db
+      .update(systemSettings)
+      .set({ settingValue: value, isEncrypted: isEncrypted ? 1 : 0, updatedBy: userId })
+      .where(eq(systemSettings.settingKey, key));
+  } else {
+    await db.insert(systemSettings).values({
+      settingKey: key,
+      settingValue: value,
+      isEncrypted: isEncrypted ? 1 : 0,
+      updatedBy: userId,
+    });
+  }
+}
+
+/**
+ * Processing Queue
+ */
+export async function addToProcessingQueue(item: InsertProcessingQueueItem) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(processingQueue).values(item);
+  return result;
+}
+
+export async function getProcessingQueueItems(status?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  if (status) {
+    return await db
+      .select()
+      .from(processingQueue)
+      .where(eq(processingQueue.status, status as any))
+      .orderBy(processingQueue.createdAt);
+  }
+  
+  return await db
+    .select()
+    .from(processingQueue)
+    .orderBy(processingQueue.createdAt);
+}
+
+export async function updateProcessingQueueItem(id: number, updates: Partial<InsertProcessingQueueItem>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(processingQueue).set(updates).where(eq(processingQueue.id, id));
+}

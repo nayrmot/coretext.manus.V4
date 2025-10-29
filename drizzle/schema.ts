@@ -25,4 +25,156 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+// CoreText-specific tables
+
+/**
+ * Cases/Clients table - represents individual legal cases
+ */
+export const cases = mysqlTable("cases", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Client name in format: 'Last Name, First Name' or 'Estate of First Name Last Name' */
+  clientName: varchar("clientName", { length: 255 }).notNull(),
+  /** First name of the client */
+  firstName: varchar("firstName", { length: 128 }).notNull(),
+  /** Last name of the client */
+  lastName: varchar("lastName", { length: 128 }).notNull(),
+  /** Whether this is an estate case (0 = false, 1 = true) */
+  isEstate: int("isEstate").default(0).notNull(),
+  /** Case/matter number or identifier */
+  caseNumber: varchar("caseNumber", { length: 128 }),
+  /** Bates numbering prefix for this case */
+  batesPrefix: varchar("batesPrefix", { length: 32 }).notNull(),
+  /** Current Bates number counter */
+  currentBatesNumber: int("currentBatesNumber").default(1).notNull(),
+  /** Path to case folder on Google Drive */
+  driveFolderPath: text("driveFolderPath"),
+  /** Google Drive folder ID */
+  driveFolderId: varchar("driveFolderId", { length: 128 }),
+  /** Status of the case */
+  status: mysqlEnum("status", ["active", "archived", "closed"]).default("active").notNull(),
+  /** User who created this case */
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Case = typeof cases.$inferSelect;
+export type InsertCase = typeof cases.$inferInsert;
+
+/**
+ * Case assignments - which users have access to which cases
+ */
+export const caseAssignments = mysqlTable("caseAssignments", {
+  id: int("id").autoincrement().primaryKey(),
+  caseId: int("caseId").notNull(),
+  userId: int("userId").notNull(),
+  /** Role for this specific case assignment */
+  role: mysqlEnum("role", ["lead_attorney", "attorney", "paralegal"]).notNull(),
+  assignedAt: timestamp("assignedAt").defaultNow().notNull(),
+});
+
+export type CaseAssignment = typeof caseAssignments.$inferSelect;
+export type InsertCaseAssignment = typeof caseAssignments.$inferInsert;
+
+/**
+ * Document categories per case
+ */
+export const documentCategories = mysqlTable("documentCategories", {
+  id: int("id").autoincrement().primaryKey(),
+  caseId: int("caseId").notNull(),
+  /** Category number (01, 02, 03, etc.) */
+  categoryNumber: varchar("categoryNumber", { length: 10 }).notNull(),
+  /** Category name (e.g., 'Medical Records') */
+  categoryName: varchar("categoryName", { length: 255 }).notNull(),
+  /** Whether this is a default category or custom (0 = false, 1 = true) */
+  isDefault: int("isDefault").default(0).notNull(),
+  /** Whether this category was approved by user (0 = false, 1 = true) */
+  isApproved: int("isApproved").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type DocumentCategory = typeof documentCategories.$inferSelect;
+export type InsertDocumentCategory = typeof documentCategories.$inferInsert;
+
+/**
+ * Documents table - tracks all processed documents
+ */
+export const documents = mysqlTable("documents", {
+  id: int("id").autoincrement().primaryKey(),
+  caseId: int("caseId").notNull(),
+  categoryId: int("categoryId").notNull(),
+  /** Original filename */
+  filename: varchar("filename", { length: 255 }).notNull(),
+  /** Path to original file */
+  originalPath: text("originalPath").notNull(),
+  /** Path to Bates labeled file */
+  batesLabeledPath: text("batesLabeledPath"),
+  /** Starting Bates number */
+  batesStart: varchar("batesStart", { length: 64 }),
+  /** Ending Bates number (for multi-page docs) */
+  batesEnd: varchar("batesEnd", { length: 64 }),
+  /** Number of pages */
+  pageCount: int("pageCount").default(1).notNull(),
+  /** MIME type */
+  mimeType: varchar("mimeType", { length: 128 }),
+  /** File size in bytes */
+  fileSize: int("fileSize"),
+  /** Source of document (email, upload, etc.) */
+  source: mysqlEnum("source", ["email", "manual_upload", "drive_sync"]).notNull(),
+  /** Gmail message ID if from email */
+  gmailMessageId: varchar("gmailMessageId", { length: 128 }),
+  /** Extracted text content (for search) */
+  extractedText: text("extractedText"),
+  /** User who processed/uploaded this document */
+  processedBy: int("processedBy"),
+  processedAt: timestamp("processedAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Document = typeof documents.$inferSelect;
+export type InsertDocument = typeof documents.$inferInsert;
+
+/**
+ * System settings - stores API keys and configuration
+ */
+export const systemSettings = mysqlTable("systemSettings", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Setting key */
+  settingKey: varchar("settingKey", { length: 128 }).notNull().unique(),
+  /** Setting value (encrypted for sensitive data) */
+  settingValue: text("settingValue"),
+  /** Whether this setting is encrypted (0 = false, 1 = true) */
+  isEncrypted: int("isEncrypted").default(0).notNull(),
+  updatedBy: int("updatedBy"),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SystemSetting = typeof systemSettings.$inferSelect;
+export type InsertSystemSetting = typeof systemSettings.$inferInsert;
+
+/**
+ * Processing queue - tracks documents being processed
+ */
+export const processingQueue = mysqlTable("processingQueue", {
+  id: int("id").autoincrement().primaryKey(),
+  caseId: int("caseId").notNull(),
+  /** Original filename */
+  filename: varchar("filename", { length: 255 }).notNull(),
+  /** Temporary file path */
+  tempPath: text("tempPath").notNull(),
+  /** Source of document */
+  source: mysqlEnum("source", ["email", "manual_upload", "drive_sync"]).notNull(),
+  /** Gmail message ID if from email */
+  gmailMessageId: varchar("gmailMessageId", { length: 128 }),
+  /** Processing status */
+  status: mysqlEnum("status", ["pending", "processing", "completed", "failed", "awaiting_approval"]).default("pending").notNull(),
+  /** Suggested category from AI */
+  suggestedCategory: varchar("suggestedCategory", { length: 255 }),
+  /** Error message if failed */
+  errorMessage: text("errorMessage"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ProcessingQueueItem = typeof processingQueue.$inferSelect;
+export type InsertProcessingQueueItem = typeof processingQueue.$inferInsert;

@@ -1,0 +1,77 @@
+# CoreText Document Management System - TODO
+
+## Phase 1: Core Infrastructure & Authentication
+- [x] Set up Google OAuth authentication with Google Workspace
+- [x] Implement role-based access control (Admin, Attorney, Paralegal)
+- [ ] Create user management interface
+- [x] Set up database schema for users, cases, and documents
+
+## Phase 2: Client & Case Management
+- [x] Build client folder creation interface (replaces CreateClientFolders.py)
+- [x] Implement case selection and navigation
+- [ ] Create case-specific settings and configuration
+- [ ] Build folder structure management on Google Drive (Z: drive)
+- [ ] Actually create folders on Google Drive when case is created
+
+## Phase 3: Document Processing Engine
+- [ ] Implement OCR extraction with Tesseract
+- [ ] Build AI document classification with OpenAI
+- [ ] Create default document categories (01-Medical Records through 07-Photographs)
+- [ ] Implement dynamic category creation with user approval
+- [ ] Build document filing automation
+
+## Phase 4: Bates Labeling System
+- [ ] Implement sequential Bates numbering per case
+- [ ] Build PDF stamping functionality
+- [ ] Create Bates registry tracking
+- [ ] Implement Original/Bates Labeled folder mirroring
+- [ ] Build Bates number search functionality
+
+## Phase 5: CoreText Database (Replaces CaseMap)
+- [x] Create database schema for document tracking
+- [ ] Build spreadsheet-style document viewer
+- [x] Implement document metadata tracking (in schema)
+- [ ] Create search and filter functionality
+- [ ] Build export to Excel/CSV
+
+## Phase 6: Gmail Integration
+- [ ] Implement Gmail OAuth for individual attorney inboxes
+- [ ] Build email monitoring system
+- [ ] Create attachment extraction pipeline
+- [ ] Implement duplicate detection (by Message-ID)
+- [ ] Build automated document processing from emails
+
+## Phase 7: Google Drive Integration
+- [ ] Implement Drive API integration
+- [ ] Build folder structure synchronization
+- [ ] Create document upload/download functionality
+- [ ] Implement permission management
+- [ ] Build file organization automation
+
+## Phase 8: User Workflows & Notifications
+- [ ] Build user approval system for new categories
+- [ ] Create notification system for processed documents
+- [ ] Implement manual document upload interface
+- [ ] Build batch processing operations
+- [ ] Create processing queue management
+
+## Phase 9: Exhibit Management
+- [ ] Build exhibit selection interface
+- [ ] Implement exhibit numbering system
+- [ ] Create exhibit tracking
+- [ ] Build exhibit list generation
+- [ ] Implement exhibit package creation
+
+## Phase 10: Reporting & Analytics
+- [ ] Build document processing reports
+- [ ] Create Bates number usage tracking
+- [ ] Implement audit trail viewing
+- [ ] Build case document inventory reports
+- [ ] Create activity dashboards
+
+## Phase 11: Testing & Deployment
+- [ ] Test all features with sample data
+- [ ] Deploy to Google Cloud Platform
+- [ ] Configure production environment
+- [ ] Create user documentation
+- [ ] Conduct team training
