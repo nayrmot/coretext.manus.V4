@@ -123,3 +123,23 @@
 
 ## Bates Prefix Length Update
 - [x] Remove 6-character truncation, allow up to 30 characters for last name
+
+## Phase 4: Document Upload & Processing (In Progress)
+- [x] Build document upload interface with drag-and-drop
+- [ ] Implement file upload to server with progress tracking
+- [ ] Add OCR text extraction for PDFs and images
+- [ ] Implement AI document classification
+- [ ] Build Bates label assignment system
+- [ ] Create PDF stamping functionality for Bates labels
+- [ ] Implement file organization (move to Original/Bates Labeled folders)
+- [ ] Add document metadata tracking in database
+- [ ] Create processing queue management
+- [ ] Add user approval workflow for new categories
+- [ ] Build document preview functionality
+- [ ] Add batch upload support
+
+## Bug Fixes (Urgent)
+- [ ] Fix "View Case" button 404 error - create case detail page
+- [ ] Implement actual file upload functionality (currently just placeholder)
+- [ ] Create file upload API endpoint
+- [ ] Save uploaded files to processing queue
