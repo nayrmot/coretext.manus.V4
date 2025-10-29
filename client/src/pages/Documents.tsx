@@ -275,14 +275,34 @@ function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
       return;
     }
 
-    toast.info(`Uploading ${files.length} file(s)...`);
-    
-    // TODO: Implement actual file upload
-    setTimeout(() => {
-      toast.success(`${files.length} file(s) uploaded successfully!`);
+    try {
+      const formData = new FormData();
+      formData.append('caseId', caseId.toString());
+      
+      files.forEach((file) => {
+        formData.append('files', file);
+      });
+
+      toast.info(`Uploading ${files.length} file(s)...`);
+      
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+
+      const result = await response.json();
+      toast.success(`${result.filesUploaded} file(s) uploaded successfully and queued for processing!`);
       setFiles([]);
       onSuccess();
-    }, 1500);
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error(error instanceof Error ? error.message : 'Upload failed');
+    }
   };
 
   return (

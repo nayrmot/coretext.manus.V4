@@ -1,0 +1,392 @@
+import fs from 'fs/promises';
+import path from 'path';
+import { createWorker } from 'tesseract.js';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const pdfParseModule = require('pdf-parse');
+import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { invokeLLM } from './_core/llm';
+import { getDb } from './db';
+import { processingQueue, documents, documentCategories } from '../drizzle/schema';
+import { eq } from 'drizzle-orm';
+
+interface ProcessingResult {
+  success: boolean;
+  documentId?: number;
+  error?: string;
+  extractedText?: string;
+  suggestedCategory?: string;
+  batesNumber?: string;
+}
+
+/**
+ * Extract text from PDF files
+ */
+async function extractTextFromPDF(filePath: string): Promise<string> {
+  try {
+    const dataBuffer = await fs.readFile(filePath);
+    const data = await pdfParseModule(dataBuffer);
+    return data.text;
+  } catch (error) {
+    console.error('PDF text extraction error:', error);
+    throw new Error('Failed to extract text from PDF');
+  }
+}
+
+/**
+ * Extract text from images using Tesseract OCR
+ */
+async function extractTextFromImage(filePath: string): Promise<string> {
+  const worker = await createWorker('eng');
+  
+  try {
+    const { data: { text } } = await worker.recognize(filePath);
+    await worker.terminate();
+    return text;
+  } catch (error) {
+    await worker.terminate();
+    console.error('OCR error:', error);
+    throw new Error('Failed to extract text from image');
+  }
+}
+
+/**
+ * Extract text from document based on file type
+ */
+export async function extractText(filePath: string, mimeType: string): Promise<string> {
+  if (mimeType === 'application/pdf') {
+    return await extractTextFromPDF(filePath);
+  } else if (mimeType.startsWith('image/')) {
+    return await extractTextFromImage(filePath);
+  } else {
+    throw new Error(`Unsupported file type: ${mimeType}`);
+  }
+}
+
+/**
+ * Classify document using AI based on extracted text
+ */
+export async function classifyDocument(
+  extractedText: string,
+  availableCategories: Array<{ categoryNumber: string; categoryName: string }>
+): Promise<{ categoryNumber: string; categoryName: string; confidence: number }> {
+  const categoriesList = availableCategories
+    .map(cat => `${cat.categoryNumber}: ${cat.categoryName}`)
+    .join('\n');
+
+  const prompt = `You are a legal document classifier for a personal injury law firm. Based on the document text below, classify it into one of these categories:
+
+${categoriesList}
+
+Document text (first 2000 characters):
+${extractedText.substring(0, 2000)}
+
+Respond with ONLY a JSON object in this exact format:
+{
+  "categoryNumber": "XX",
+  "categoryName": "Category Name",
+  "confidence": 0.95
+}
+
+Choose the most appropriate category. If none fit well, suggest "00: Other Documents" with lower confidence.`;
+
+  try {
+    const response = await invokeLLM({
+      messages: [
+        { role: 'system', content: 'You are a legal document classification assistant. Always respond with valid JSON only.' },
+        { role: 'user', content: prompt }
+      ],
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'document_classification',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: {
+              categoryNumber: { type: 'string', description: 'The category number (e.g., "01", "02")' },
+              categoryName: { type: 'string', description: 'The category name' },
+              confidence: { type: 'number', description: 'Confidence score between 0 and 1' }
+            },
+            required: ['categoryNumber', 'categoryName', 'confidence'],
+            additionalProperties: false
+          }
+        }
+      }
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content || typeof content !== 'string') {
+      throw new Error('No response from AI');
+    }
+
+    const classification = JSON.parse(content);
+    return classification;
+  } catch (error) {
+    console.error('AI classification error:', error);
+    // Default to "Other Documents" if classification fails
+    return {
+      categoryNumber: '00',
+      categoryName: 'Other Documents',
+      confidence: 0.5
+    };
+  }
+}
+
+/**
+ * Generate next Bates number for a case
+ */
+export async function getNextBatesNumber(caseId: number): Promise<{ batesNumber: string; nextNumber: number }> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error('Database not available');
+  }
+
+  const { cases } = await import('../drizzle/schema');
+  const caseData = await db.select().from(cases).where(eq(cases.id, caseId)).limit(1);
+  
+  if (caseData.length === 0) {
+    throw new Error('Case not found');
+  }
+
+  const caseInfo = caseData[0];
+  const currentNumber = caseInfo.currentBatesNumber;
+  const batesPrefix = caseInfo.batesPrefix;
+  
+  // Format: PREFIX-00001
+  const batesNumber = `${batesPrefix}${String(currentNumber).padStart(5, '0')}`;
+  
+  // Update the case's current Bates number
+  await db.update(cases).set({ currentBatesNumber: currentNumber + 1 }).where(eq(cases.id, caseId));
+  
+  return {
+    batesNumber,
+    nextNumber: currentNumber + 1
+  };
+}
+
+/**
+ * Apply Bates label to PDF
+ */
+export async function applyBatesLabel(
+  inputPath: string,
+  outputPath: string,
+  batesNumber: string
+): Promise<void> {
+  try {
+    const existingPdfBytes = await fs.readFile(inputPath);
+    const pdfDoc = await PDFDocument.load(existingPdfBytes);
+    const pages = pdfDoc.getPages();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+    // Apply Bates number to each page
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const { width, height } = page.getSize();
+      
+      // Calculate page-specific Bates number
+      const pageBatesNumber = batesNumber.replace(/(\d+)$/, (match) => {
+        const num = parseInt(match) + i;
+        return String(num).padStart(match.length, '0');
+      });
+      
+      // Add Bates label to bottom right corner
+      page.drawText(pageBatesNumber, {
+        x: width - 150,
+        y: 20,
+        size: 10,
+        font,
+        color: rgb(0, 0, 0),
+      });
+    }
+
+    const pdfBytes = await pdfDoc.save();
+    await fs.writeFile(outputPath, pdfBytes);
+  } catch (error) {
+    console.error('Bates labeling error:', error);
+    throw new Error('Failed to apply Bates label');
+  }
+}
+
+/**
+ * Process a single document from the queue
+ */
+export async function processDocument(queueItemId: number): Promise<ProcessingResult> {
+  const db = await getDb();
+  if (!db) {
+    return { success: false, error: 'Database not available' };
+  }
+
+  try {
+    // Get queue item
+    const queueItems = await db
+      .select()
+      .from(processingQueue)
+      .where(eq(processingQueue.id, queueItemId))
+      .limit(1);
+    
+    if (queueItems.length === 0) {
+      return { success: false, error: 'Queue item not found' };
+    }
+
+    const queueItem = queueItems[0];
+    
+    // Update status to processing
+    await db
+      .update(processingQueue)
+      .set({ status: 'processing' })
+      .where(eq(processingQueue.id, queueItemId));
+
+    // Determine file type
+    const ext = path.extname(queueItem.filename).toLowerCase();
+    let mimeType = 'application/octet-stream';
+    
+    if (ext === '.pdf') mimeType = 'application/pdf';
+    else if (['.jpg', '.jpeg'].includes(ext)) mimeType = 'image/jpeg';
+    else if (ext === '.png') mimeType = 'image/png';
+    else if (ext === '.tiff' || ext === '.tif') mimeType = 'image/tiff';
+
+    // Extract text
+    let extractedText = '';
+    try {
+      extractedText = await extractText(queueItem.tempPath, mimeType);
+    } catch (error) {
+      console.error('Text extraction failed:', error);
+      await db
+        .update(processingQueue)
+        .set({ 
+          status: 'failed',
+          errorMessage: 'Text extraction failed'
+        })
+        .where(eq(processingQueue.id, queueItemId));
+      return { success: false, error: 'Text extraction failed' };
+    }
+
+    // Get available categories for this case
+    const categories = await db
+      .select()
+      .from(documentCategories)
+      .where(eq(documentCategories.caseId, queueItem.caseId));
+
+    // Classify document
+    const classification = await classifyDocument(extractedText, categories);
+
+    // Find matching category
+    const matchedCategory = categories.find(
+      cat => cat.categoryNumber === classification.categoryNumber
+    );
+
+    if (!matchedCategory) {
+      // If no match found, mark as awaiting approval
+      await db
+        .update(processingQueue)
+        .set({ 
+          status: 'awaiting_approval',
+          suggestedCategory: classification.categoryName
+        })
+        .where(eq(processingQueue.id, queueItemId));
+      
+      return {
+        success: false,
+        error: 'Category not found - awaiting approval',
+        suggestedCategory: classification.categoryName
+      };
+    }
+
+    // Generate Bates number
+    const { batesNumber } = await getNextBatesNumber(queueItem.caseId);
+
+    // For PDFs, apply Bates label
+    let batesLabeledPath: string | null = null;
+    if (mimeType === 'application/pdf') {
+      const batesDir = path.join(process.cwd(), 'uploads', 'bates', queueItem.caseId.toString());
+      await fs.mkdir(batesDir, { recursive: true });
+      
+      batesLabeledPath = path.join(batesDir, `${batesNumber}_${queueItem.filename}`);
+      await applyBatesLabel(queueItem.tempPath, batesLabeledPath, batesNumber);
+    }
+
+    // Get file stats
+    const stats = await fs.stat(queueItem.tempPath);
+
+    // Create document record
+    const result = await db.insert(documents).values({
+      caseId: queueItem.caseId,
+      categoryId: matchedCategory.id,
+      filename: queueItem.filename,
+      originalPath: queueItem.tempPath,
+      batesLabeledPath: batesLabeledPath,
+      batesStart: batesNumber,
+      batesEnd: batesNumber, // TODO: Calculate for multi-page docs
+      pageCount: 1, // TODO: Get actual page count
+      mimeType,
+      fileSize: stats.size,
+      source: queueItem.source,
+      gmailMessageId: queueItem.gmailMessageId,
+      extractedText,
+      processedBy: null, // TODO: Get user ID from context
+    });
+
+    const documentId = Number((result as any).insertId || (result as any)[0]?.insertId);
+
+    // Mark queue item as completed
+    await db
+      .update(processingQueue)
+      .set({ status: 'completed' })
+      .where(eq(processingQueue.id, queueItemId));
+
+    return {
+      success: true,
+      documentId,
+      extractedText,
+      suggestedCategory: classification.categoryName,
+      batesNumber
+    };
+
+  } catch (error) {
+    console.error('Document processing error:', error);
+    
+    // Mark as failed
+    await db
+      .update(processingQueue)
+      .set({ 
+        status: 'failed',
+        errorMessage: error instanceof Error ? error.message : 'Unknown error'
+      })
+      .where(eq(processingQueue.id, queueItemId));
+
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error'
+    };
+  }
+}
+
+/**
+ * Process all pending documents in the queue
+ */
+export async function processQueue(): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.error('Database not available');
+    return;
+  }
+
+  const pendingItems = await db
+    .select()
+    .from(processingQueue)
+    .where(eq(processingQueue.status, 'pending'));
+
+  console.log(`Processing ${pendingItems.length} pending documents...`);
+
+  for (const item of pendingItems) {
+    console.log(`Processing document: ${item.filename} (ID: ${item.id})`);
+    const result = await processDocument(item.id);
+    
+    if (result.success) {
+      console.log(`✓ Successfully processed: ${item.filename}`);
+    } else {
+      console.log(`✗ Failed to process: ${item.filename} - ${result.error}`);
+    }
+  }
+}

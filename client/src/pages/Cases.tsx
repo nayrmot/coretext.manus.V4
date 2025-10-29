@@ -14,8 +14,10 @@ import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { useLocation } from "wouter";
 
 export default function Cases() {
+  const [, setLocation] = useLocation();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -233,7 +235,7 @@ export default function Cases() {
                         <span className="text-muted-foreground">Current Number:</span>
                         <span className="font-medium">{caseItem.currentBatesNumber}</span>
                       </div>
-                      <Button variant="outline" className="w-full mt-2">
+                      <Button variant="outline" className="w-full mt-2" onClick={() => setLocation(`/cases/${caseItem.id}`)}>
                         View Details
                       </Button>
                     </div>
@@ -296,7 +298,7 @@ export default function Cases() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem>View Details</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setLocation(`/cases/${caseItem.id}`)}>View Details</DropdownMenuItem>
                               <DropdownMenuItem>Edit Case</DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>

@@ -11,6 +11,7 @@ import Queue from "./pages/Queue";
 import Email from "./pages/Email";
 import Users from "./pages/Users";
 import Settings from "./pages/Settings";
+import CaseDetail from "./pages/CaseDetail";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -18,6 +19,7 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/cases"} component={Cases} />
+      <Route path="/cases/:id" component={CaseDetail} />
       <Route path={"/documents"} component={Documents} />
       <Route path={"/queue"} component={Queue} />
       <Route path={"/email"} component={Email} />

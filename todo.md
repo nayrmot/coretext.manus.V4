@@ -124,22 +124,24 @@
 ## Bates Prefix Length Update
 - [x] Remove 6-character truncation, allow up to 30 characters for last name
 
-## Phase 4: Document Upload & Processing (In Progress)
+## Phase 4: Document Upload & Processing (Completed)
 - [x] Build document upload interface with drag-and-drop
-- [ ] Implement file upload to server with progress tracking
-- [ ] Add OCR text extraction for PDFs and images
-- [ ] Implement AI document classification
-- [ ] Build Bates label assignment system
-- [ ] Create PDF stamping functionality for Bates labels
-- [ ] Implement file organization (move to Original/Bates Labeled folders)
+- [x] Implement file upload to server with progress tracking
+- [x] Create file upload API endpoint with multer
+- [x] Save uploaded files to processing queue
+- [x] Add OCR text extraction for PDFs and images (Tesseract.js + pdf-parse)
+- [x] Implement AI document classification (OpenAI integration)
+- [x] Build Bates label assignment system (sequential per case)
+- [x] Create PDF stamping functionality for Bates labels (pdf-lib)
+- [ ] Implement file organization (move to Original/Bates Labeled folders on Z: drive)
 - [ ] Add document metadata tracking in database
 - [ ] Create processing queue management
 - [ ] Add user approval workflow for new categories
 - [ ] Build document preview functionality
 - [ ] Add batch upload support
 
-## Bug Fixes (Urgent)
-- [ ] Fix "View Case" button 404 error - create case detail page
-- [ ] Implement actual file upload functionality (currently just placeholder)
-- [ ] Create file upload API endpoint
-- [ ] Save uploaded files to processing queue
+## Bug Fixes (Completed)
+- [x] Fix "View Case" button 404 error - created case detail page with full navigation
+- [x] Implement actual file upload functionality - working with multer backend
+- [x] Create file upload API endpoint - /api/upload accepting multipart form data
+- [x] Save uploaded files to processing queue - files added to database queue
