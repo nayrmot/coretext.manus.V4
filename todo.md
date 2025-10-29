@@ -101,3 +101,19 @@
 - [x] Implement secure credential storage
 - [ ] Add credential validation
 - [ ] Add test connection buttons
+
+## Settings Page Enhancements
+- [x] Add folder picker button for base path selection
+- [x] Implement browser File System Access API with fallback
+- [x] Show helpful path examples for different OS
+
+## Phase 3: Google Drive Integration (Completed)
+- [x] Create folder structure service module
+- [x] Implement createCaseFolder function
+- [x] Create Documents/Original folder structure
+- [x] Create Documents/Bates Labeled folder structure
+- [x] Create default 7 document categories in both folders
+- [x] Create other case folders (CoreText, Communications, Contract, etc.)
+- [x] Integrate folder creation with case creation API
+- [x] Add error handling for folder creation failures
+- [ ] Test folder creation on Z: drive (requires deployment to local/cloud)

@@ -24,12 +24,18 @@ export default function Cases() {
   
   const { data: cases, isLoading, refetch } = trpc.cases.list.useQuery();
   const createCaseMutation = trpc.cases.create.useMutation({
-    onSuccess: () => {
-      toast.success("Case created successfully!");
+    onSuccess: (data: any) => {
+      if (data.folderWarning) {
+        toast.warning(`Case created with warnings: ${data.folderWarning}`);
+      } else if (data.createdFolders && data.createdFolders.length > 0) {
+        toast.success(`Case created successfully! ${data.createdFolders.length} folders created.`);
+      } else {
+        toast.success("Case created successfully!");
+      }
       setIsCreateDialogOpen(false);
       refetch();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`Failed to create case: ${error.message}`);
     },
   });

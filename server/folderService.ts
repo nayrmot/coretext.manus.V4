@@ -1,0 +1,216 @@
+import * as fs from 'fs';
+import * as path from 'path';
+
+/**
+ * Service for creating and managing case folder structures
+ * This service creates the folder structure on the local file system (Z: drive)
+ */
+
+export interface FolderCreationResult {
+  success: boolean;
+  createdFolders: string[];
+  errors: string[];
+}
+
+export interface CaseFolderOptions {
+  basePath: string;
+  clientName: string; // Format: "Last Name, First Name"
+  selectedFolders?: string[]; // Optional: specific folders to create
+}
+
+// Default document categories
+const DEFAULT_DOCUMENT_CATEGORIES = [
+  '01-Medical Records',
+  '02-Medical Bills',
+  '03-Legal Pleadings',
+  '04-Correspondence',
+  '05-Discovery Documents',
+  '06-Expert Reports',
+  '07-Photographs',
+];
+
+// All possible case folders (matching your CreateClientFolders.py script)
+const ALL_CASE_FOLDERS = [
+  'CoreText',
+  'Communications/Client',
+  'Contract',
+  'Costs',
+  'Discovery',
+  'Documents/Original',
+  'Documents/Bates Labeled',
+  'Experts/Plaintiffs',
+  'Experts/Defendants',
+  'Motions',
+  'Notices',
+  'Pleadings',
+  'Research',
+  'Settlement',
+  'Subrogation/Medicaid',
+  'Trial',
+];
+
+/**
+ * Create a single directory, handling errors gracefully
+ */
+function createDirectorySafe(dirPath: string): { success: boolean; error?: string } {
+  try {
+    if (!fs.existsSync(dirPath)) {
+      fs.mkdirSync(dirPath, { recursive: true });
+      return { success: true };
+    }
+    return { success: true }; // Already exists
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Create the complete folder structure for a new case
+ */
+export async function createCaseFolder(options: CaseFolderOptions): Promise<FolderCreationResult> {
+  const { basePath, clientName, selectedFolders } = options;
+  const createdFolders: string[] = [];
+  const errors: string[] = [];
+
+  // Validate base path
+  if (!basePath) {
+    return {
+      success: false,
+      createdFolders: [],
+      errors: ['Base path is not configured'],
+    };
+  }
+
+  // Create the main client folder
+  const clientFolderPath = path.join(basePath, clientName);
+  const clientResult = createDirectorySafe(clientFolderPath);
+  
+  if (!clientResult.success) {
+    return {
+      success: false,
+      createdFolders: [],
+      errors: [`Failed to create client folder: ${clientResult.error}`],
+    };
+  }
+  
+  createdFolders.push(clientFolderPath);
+
+  // Determine which folders to create
+  const foldersToCreate = selectedFolders && selectedFolders.length > 0 
+    ? selectedFolders 
+    : ALL_CASE_FOLDERS;
+
+  // Create each selected folder
+  for (const folder of foldersToCreate) {
+    const folderPath = path.join(clientFolderPath, folder);
+    const result = createDirectorySafe(folderPath);
+    
+    if (result.success) {
+      createdFolders.push(folderPath);
+    } else {
+      errors.push(`Failed to create ${folder}: ${result.error}`);
+    }
+  }
+
+  // Create document categories in both Original and Bates Labeled folders
+  if (foldersToCreate.includes('Documents/Original') || !selectedFolders) {
+    for (const category of DEFAULT_DOCUMENT_CATEGORIES) {
+      const originalPath = path.join(clientFolderPath, 'Documents', 'Original', category);
+      const result = createDirectorySafe(originalPath);
+      
+      if (result.success) {
+        createdFolders.push(originalPath);
+      } else {
+        errors.push(`Failed to create category ${category} in Original: ${result.error}`);
+      }
+    }
+  }
+
+  if (foldersToCreate.includes('Documents/Bates Labeled') || !selectedFolders) {
+    for (const category of DEFAULT_DOCUMENT_CATEGORIES) {
+      const batesPath = path.join(clientFolderPath, 'Documents', 'Bates Labeled', category);
+      const result = createDirectorySafe(batesPath);
+      
+      if (result.success) {
+        createdFolders.push(batesPath);
+      } else {
+        errors.push(`Failed to create category ${category} in Bates Labeled: ${result.error}`);
+      }
+    }
+  }
+
+  return {
+    success: errors.length === 0,
+    createdFolders,
+    errors,
+  };
+}
+
+/**
+ * Create a new document category folder in an existing case
+ */
+export async function createDocumentCategory(
+  basePath: string,
+  clientName: string,
+  categoryName: string
+): Promise<FolderCreationResult> {
+  const createdFolders: string[] = [];
+  const errors: string[] = [];
+
+  const clientFolderPath = path.join(basePath, clientName);
+
+  // Create in Original folder
+  const originalPath = path.join(clientFolderPath, 'Documents', 'Original', categoryName);
+  const originalResult = createDirectorySafe(originalPath);
+  
+  if (originalResult.success) {
+    createdFolders.push(originalPath);
+  } else {
+    errors.push(`Failed to create in Original: ${originalResult.error}`);
+  }
+
+  // Create in Bates Labeled folder
+  const batesPath = path.join(clientFolderPath, 'Documents', 'Bates Labeled', categoryName);
+  const batesResult = createDirectorySafe(batesPath);
+  
+  if (batesResult.success) {
+    createdFolders.push(batesPath);
+  } else {
+    errors.push(`Failed to create in Bates Labeled: ${batesResult.error}`);
+  }
+
+  return {
+    success: errors.length === 0,
+    createdFolders,
+    errors,
+  };
+}
+
+/**
+ * Check if a case folder exists
+ */
+export function caseFolderExists(basePath: string, clientName: string): boolean {
+  const clientFolderPath = path.join(basePath, clientName);
+  return fs.existsSync(clientFolderPath);
+}
+
+/**
+ * Get list of all document categories in a case
+ */
+export function getDocumentCategories(basePath: string, clientName: string): string[] {
+  const originalPath = path.join(basePath, clientName, 'Documents', 'Original');
+  
+  try {
+    if (!fs.existsSync(originalPath)) {
+      return [];
+    }
+    
+    const entries = fs.readdirSync(originalPath, { withFileTypes: true });
+    return entries
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name)
+      .sort();
+  } catch (error) {
+    return [];
+  }
+}

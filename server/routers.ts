@@ -87,7 +87,48 @@ export const appRouter = router({
           role: 'lead_attorney',
         });
         
-        return { success: true, caseId };
+        // Create folder structure on file system
+        const { createCaseFolder } = await import("./folderService");
+        const { getAllSettings } = await import("./db");
+        
+        // Get base path from settings
+        const settings = await getAllSettings();
+        const settingsObj: any = {};
+        for (const setting of settings) {
+          settingsObj[setting.settingKey] = setting.settingValue;
+        }
+        const basePath = settingsObj.basePath;
+        
+        let folderWarning: string | undefined;
+        let createdFolders: string[] = [];
+        
+        if (basePath) {
+          try {
+            const folderResult = await createCaseFolder({
+              basePath,
+              clientName,
+            });
+            
+            createdFolders = folderResult.createdFolders;
+            
+            if (!folderResult.success) {
+              folderWarning = `Some folders failed to create: ${folderResult.errors.join(', ')}`;
+              console.error('Folder creation errors:', folderResult.errors);
+            }
+          } catch (error: any) {
+            folderWarning = `Failed to create folders: ${error.message}`;
+            console.error('Folder creation error:', error);
+          }
+        } else {
+          folderWarning = 'Base path not configured. Folders not created.';
+        }
+        
+        return { 
+          success: true, 
+          caseId,
+          folderWarning,
+          createdFolders: createdFolders.length > 0 ? createdFolders : undefined,
+        };
       }),
   }),
   

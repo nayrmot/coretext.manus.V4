@@ -86,6 +86,38 @@ export default function Settings() {
     });
   };
 
+  const handleBrowseFolder = async () => {
+    try {
+      // Check if the browser supports the File System Access API
+      if ('showDirectoryPicker' in window) {
+        // @ts-ignore - showDirectoryPicker is not in TypeScript types yet
+        const dirHandle = await window.showDirectoryPicker({
+          mode: 'read',
+        });
+        
+        // Get the full path if available (not all browsers provide this)
+        // For most browsers, we'll get a handle but not the actual path
+        // In that case, we'll use the directory name
+        const path = dirHandle.name;
+        
+        // Try to construct a reasonable path
+        // Note: Full path access is limited in browsers for security
+        toast.info(`Selected folder: ${path}. Please verify the full path is correct.`);
+        
+        // If we can't get the full path, ask user to enter it manually
+        toast.info("Browser security limits prevent reading the full path. Please enter the complete path manually.");
+      } else {
+        // Browser doesn't support folder picker
+        toast.error("Your browser doesn't support folder selection. Please enter the path manually.");
+      }
+    } catch (error: any) {
+      // User cancelled or error occurred
+      if (error.name !== 'AbortError') {
+        toast.error("Failed to open folder picker. Please enter the path manually.");
+      }
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -282,15 +314,29 @@ export default function Settings() {
                     <Label htmlFor="basePath">
                       Base Path for Client Folders <span className="text-red-500">*</span>
                     </Label>
-                    <Input
-                      id="basePath"
-                      type="text"
-                      value={basePath}
-                      onChange={(e) => setBasePath(e.target.value)}
-                      placeholder="Z:\Shared drives\Clients"
-                    />
+                    <div className="flex gap-2">
+                      <Input
+                        id="basePath"
+                        type="text"
+                        value={basePath}
+                        onChange={(e) => setBasePath(e.target.value)}
+                        placeholder="Z:\Shared drives\Clients"
+                        className="flex-1"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleBrowseFolder}
+                      >
+                        Browse
+                      </Button>
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      The root path where client folders will be created on Google Drive
+                      The root path where client folders will be created. Examples:
+                      <br />
+                      Windows: <code className="bg-muted px-1 py-0.5 rounded">Z:\Shared drives\Clients</code>
+                      <br />
+                      Mac/Linux: <code className="bg-muted px-1 py-0.5 rounded">/Volumes/GoogleDrive/Clients</code>
                     </p>
                   </div>
 
