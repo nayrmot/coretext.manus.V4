@@ -40,16 +40,19 @@ const upload = multer({
       'image/jpg',
       'image/png',
       'image/tiff',
+      'image/tif',
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       'application/vnd.ms-excel',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'text/plain', // Allow text files for testing
     ];
     
     if (allowedTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error(`File type ${file.mimetype} not supported`));
+      console.warn(`File type ${file.mimetype} rejected for file: ${file.originalname}`);
+      cb(new Error(`File type ${file.mimetype} not supported. Allowed types: PDF, images (JPEG, PNG, TIFF), Word, Excel, and text files.`));
     }
   }
 });

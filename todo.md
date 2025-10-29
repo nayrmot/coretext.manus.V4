@@ -145,3 +145,8 @@
 - [x] Implement actual file upload functionality - working with multer backend
 - [x] Create file upload API endpoint - /api/upload accepting multipart form data
 - [x] Save uploaded files to processing queue - files added to database queue
+
+
+## Current Bugs (Fixed)
+- [x] File upload not adding documents to processing queue - FIXED: file type filter was too restrictive
+- [x] Uploaded documents not appearing in case documents list - FIXED: now showing queue items in documents page with "Process Now" button

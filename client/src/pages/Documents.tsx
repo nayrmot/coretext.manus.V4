@@ -8,21 +8,51 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
 import { Upload, FileText, Search, Filter, Eye, Download, Trash2 } from "lucide-react";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+
+// Helper function to get status badge color
+function getStatusColor(status: string) {
+  switch (status) {
+    case 'pending':
+      return 'bg-yellow-100 text-yellow-800';
+    case 'processing':
+      return 'bg-blue-100 text-blue-800';
+    case 'completed':
+      return 'bg-green-100 text-green-800';
+    case 'failed':
+      return 'bg-red-100 text-red-800';
+    default:
+      return 'bg-gray-100 text-gray-800';
+  }
+}
 
 export default function Documents() {
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [selectedCase, setSelectedCase] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");  
   const { data: cases } = trpc.cases.list.useQuery();
   const { data: documents, isLoading, refetch } = trpc.documents.list.useQuery(
     { caseId: Number(selectedCase) },
     { enabled: !!selectedCase }
   );
+  
+  // Also fetch processing queue items for this case
+  const [queueItems, setQueueItems] = useState<any[]>([]);
+  
+  // Fetch queue items when case is selected
+  useEffect(() => {
+    if (selectedCase) {
+      fetch(`/api/processing/queue/${selectedCase}`)
+        .then(res => res.json())
+        .then(data => setQueueItems(data.items || []))
+        .catch(err => console.error('Failed to fetch queue:', err));
+    } else {
+      setQueueItems([]);
+    }
+  }, [selectedCase]);
 
   const filteredDocuments = documents?.filter((item) => {
     const matchesSearch = item.document.filename.toLowerCase().includes(searchTerm.toLowerCase());
@@ -127,7 +157,7 @@ export default function Documents() {
               <div className="text-center py-12 text-muted-foreground">
                 Loading documents...
               </div>
-            ) : filteredDocuments && filteredDocuments.length > 0 ? (
+            ) : (filteredDocuments && filteredDocuments.length > 0) || queueItems.length > 0 ? (
               <Card>
                 <CardContent className="p-0">
                   <Table>
@@ -142,7 +172,64 @@ export default function Documents() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filteredDocuments.map((item) => (
+                      {/* Show processing queue items first */}
+                      {queueItems.map((queueItem) => (
+                        <TableRow key={`queue-${queueItem.id}`} className="hover:bg-accent/50 bg-yellow-50">
+                          <TableCell className="font-medium">
+                            <div className="flex items-center gap-2">
+                              <FileText className="h-4 w-4 text-yellow-600" />
+                              {queueItem.filename}
+                            </div>
+                          </TableCell>
+                          <TableCell className="font-mono text-sm text-muted-foreground">
+                            Pending
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="bg-yellow-100">
+                              {queueItem.suggestedCategory || "Awaiting Classification"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getStatusColor(queueItem.status)}>
+                              {queueItem.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground text-sm">
+                            {new Date(queueItem.createdAt).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell>
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={async () => {
+                                try {
+                                  toast.info('Processing document...');
+                                  const response = await fetch(`/api/processing/process/${queueItem.id}`, {
+                                    method: 'POST'
+                                  });
+                                  const result = await response.json();
+                                  if (result.success) {
+                                    toast.success('Document processed successfully!');
+                                    refetch();
+                                    // Refresh queue items
+                                    const queueRes = await fetch(`/api/processing/queue/${selectedCase}`);
+                                    const queueData = await queueRes.json();
+                                    setQueueItems(queueData.items || []);
+                                  } else {
+                                    toast.error(result.error || 'Processing failed');
+                                  }
+                                } catch (error) {
+                                  toast.error('Failed to process document');
+                                }
+                              }}
+                            >
+                              Process Now
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      {/* Show processed documents */}
+                      {filteredDocuments?.map((item) => (
                         <TableRow key={item.document.id} className="hover:bg-accent/50">
                           <TableCell className="font-medium">
                             <div className="flex items-center gap-2">
@@ -219,16 +306,6 @@ export default function Documents() {
       </div>
     </DashboardLayout>
   );
-}
-
-function getStatusColor(status: string) {
-  switch (status) {
-    case 'processed': return 'bg-green-100 text-green-800';
-    case 'processing': return 'bg-blue-100 text-blue-800';
-    case 'pending': return 'bg-yellow-100 text-yellow-800';
-    case 'error': return 'bg-red-100 text-red-800';
-    default: return 'bg-gray-100 text-gray-800';
-  }
 }
 
 interface UploadDocumentsFormProps {
