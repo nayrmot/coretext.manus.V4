@@ -371,7 +371,8 @@ function CreateCaseForm({ onSubmit, isLoading }: CreateCaseFormProps) {
   const handleLastNameChange = (value: string) => {
     setLastName(value);
     if (value && !batesPrefix) {
-      const prefix = value.toUpperCase().replace(/[^A-Z]/g, '').substring(0, 6);
+      const cleanedName = value.toUpperCase().replace(/[^A-Z]/g, '').substring(0, 30);
+      const prefix = `${cleanedName}-PLTF-`;
       setBatesPrefix(prefix);
     }
   };

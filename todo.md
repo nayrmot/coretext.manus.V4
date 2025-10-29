@@ -117,3 +117,9 @@
 - [x] Integrate folder creation with case creation API
 - [x] Add error handling for folder creation failures
 - [ ] Test folder creation on Z: drive (requires deployment to local/cloud)
+
+## Bates Label Format Enhancement
+- [x] Update default Bates prefix format to [LASTNAME]-PLTF-
+
+## Bates Prefix Length Update
+- [x] Remove 6-character truncation, allow up to 30 characters for last name
