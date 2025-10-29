@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, tinyint } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -177,4 +177,19 @@ export const processingQueue = mysqlTable("processingQueue", {
 });
 
 export type ProcessingQueueItem = typeof processingQueue.$inferSelect;
-export type InsertProcessingQueueItem = typeof processingQueue.$inferInsert;
+export type InsertProcessingQueue = typeof processingQueue.$inferInsert;
+
+/**
+ * System settings table for storing configuration
+ */
+export const settings = mysqlTable("settings", {
+  id: int("id").autoincrement().primaryKey(),
+  settingKey: varchar("setting_key", { length: 100 }).notNull().unique(),
+  settingValue: text("setting_value"),
+  isEncrypted: tinyint("is_encrypted").default(0).notNull(),
+  updatedBy: int("updated_by"),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Setting = typeof settings.$inferSelect;
+export type InsertSetting = typeof settings.$inferInsert;

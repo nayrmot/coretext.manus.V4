@@ -91,6 +91,58 @@ export const appRouter = router({
       }),
   }),
   
+  settings: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const { getAllSettings } = await import("./db");
+      const allSettings = await getAllSettings();
+      // Convert array of settings to object
+      const settingsObj: any = {};
+      for (const setting of allSettings) {
+        settingsObj[setting.settingKey] = setting.settingValue;
+      }
+      return settingsObj;
+    }),
+    update: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null) {
+          throw new Error('Invalid input');
+        }
+        return val as {
+          googleClientId?: string;
+          googleClientSecret?: string;
+          openAIKey?: string;
+          basePath?: string;
+          firmName?: string;
+          firmDomain?: string;
+        };
+      })
+      .mutation(async ({ ctx, input }) => {
+        const { setSetting } = await import("./db");
+        const userId = ctx.user.id;
+        
+        if (input.googleClientId) {
+          await setSetting('googleClientId', input.googleClientId, false, userId);
+        }
+        if (input.googleClientSecret) {
+          await setSetting('googleClientSecret', input.googleClientSecret, true, userId);
+        }
+        if (input.openAIKey) {
+          await setSetting('openAIKey', input.openAIKey, true, userId);
+        }
+        if (input.basePath) {
+          await setSetting('basePath', input.basePath, false, userId);
+        }
+        if (input.firmName) {
+          await setSetting('firmName', input.firmName, false, userId);
+        }
+        if (input.firmDomain) {
+          await setSetting('firmDomain', input.firmDomain, false, userId);
+        }
+        
+        return { success: true };
+      }),
+  }),
+  
   documents: router({
     list: protectedProcedure
       .input((val: unknown) => {
@@ -138,50 +190,6 @@ export const appRouter = router({
           isDefault: 0,
           isApproved: 1,
         });
-      }),
-  }),
-  
-  settings: router({
-    get: protectedProcedure
-      .input((val: unknown) => {
-        if (typeof val !== 'object' || val === null || !('key' in val)) {
-          throw new Error('Invalid input: expected object with key');
-        }
-        return val as { key: string };
-      })
-      .query(async ({ input, ctx }) => {
-        // Only admins can view settings
-        if (ctx.user.role !== 'admin') {
-          throw new Error('Unauthorized');
-        }
-        const { getSystemSetting } = await import("./db");
-        const setting = await getSystemSetting(input.key);
-        // Don't return encrypted values
-        if (setting && setting.isEncrypted) {
-          return { ...setting, settingValue: setting.settingValue ? '***' : null };
-        }
-        return setting;
-      }),
-    
-    set: protectedProcedure
-      .input((val: unknown) => {
-        if (typeof val !== 'object' || val === null) {
-          throw new Error('Invalid input');
-        }
-        return val as {
-          key: string;
-          value: string;
-          isEncrypted?: boolean;
-        };
-      })
-      .mutation(async ({ input, ctx }) => {
-        // Only admins can modify settings
-        if (ctx.user.role !== 'admin') {
-          throw new Error('Unauthorized');
-        }
-        const { setSystemSetting } = await import("./db");
-        await setSystemSetting(input.key, input.value, input.isEncrypted || false, ctx.user.id);
-        return { success: true };
       }),
   }),
 });

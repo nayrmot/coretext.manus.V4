@@ -91,7 +91,7 @@ export async function getUserByOpenId(openId: string) {
 
 // CoreText Database Helpers
 
-import { cases, caseAssignments, documentCategories, documents, systemSettings, processingQueue, InsertCase, InsertCaseAssignment, InsertDocumentCategory, InsertDocument, InsertSystemSetting, InsertProcessingQueueItem } from "../drizzle/schema";
+import { cases, caseAssignments, documentCategories, documents, systemSettings, processingQueue, settings, InsertCase, InsertCaseAssignment, InsertDocumentCategory, InsertDocument, InsertSystemSetting, InsertProcessingQueue, InsertSetting } from "../drizzle/schema";
 import { and, desc } from "drizzle-orm";
 
 /**
@@ -300,7 +300,7 @@ export async function setSystemSetting(key: string, value: string, isEncrypted: 
 /**
  * Processing Queue
  */
-export async function addToProcessingQueue(item: InsertProcessingQueueItem) {
+export async function addToProcessingQueue(item: InsertProcessingQueue) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
@@ -326,9 +326,52 @@ export async function getProcessingQueueItems(status?: string) {
     .orderBy(processingQueue.createdAt);
 }
 
-export async function updateProcessingQueueItem(id: number, updates: Partial<InsertProcessingQueueItem>) {
+export async function updateProcessingQueueItem(id: number, updates: Partial<InsertProcessingQueue>) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
   await db.update(processingQueue).set(updates).where(eq(processingQueue.id, id));
+}
+
+/**
+ * Settings Management
+ */
+export async function getSetting(key: string) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db.select().from(settings).where(eq(settings.settingKey, key)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getAllSettings() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(settings);
+}
+
+export async function setSetting(key: string, value: string, isEncrypted: boolean = false, userId?: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getSetting(key);
+  
+  if (existing) {
+    await db.update(settings)
+      .set({ 
+        settingValue: value, 
+        isEncrypted: isEncrypted ? 1 : 0,
+        updatedBy: userId,
+        updatedAt: new Date()
+      })
+      .where(eq(settings.settingKey, key));
+  } else {
+    await db.insert(settings).values({
+      settingKey: key,
+      settingValue: value,
+      isEncrypted: isEncrypted ? 1 : 0,
+      updatedBy: userId
+    });
+  }
 }

@@ -6,6 +6,11 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Cases from "./pages/Cases";
+import Documents from "./pages/Documents";
+import Queue from "./pages/Queue";
+import Email from "./pages/Email";
+import Users from "./pages/Users";
+import Settings from "./pages/Settings";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -13,6 +18,11 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/cases"} component={Cases} />
+      <Route path={"/documents"} component={Documents} />
+      <Route path={"/queue"} component={Queue} />
+      <Route path={"/email"} component={Email} />
+      <Route path={"/users"} component={Users} />
+      <Route path={"/settings"} component={Settings} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

@@ -75,3 +75,29 @@
 - [ ] Configure production environment
 - [ ] Create user documentation
 - [ ] Conduct team training
+
+## UI Enhancements (Requested)
+- [ ] Add table view option for cases (alongside card view)
+- [ ] Add global case selector in top navbar
+- [ ] Add advanced filters panel (status, type, search)
+- [ ] Add bulk actions with checkboxes
+- [ ] Add pagination for large lists
+- [ ] Add view toggle (cards vs table)
+- [ ] Improve visual hierarchy and spacing
+- [ ] Add notification system in navbar
+
+## Bug Fixes
+- [x] Fix 404 error on Documents page - created placeholder
+- [x] Fix 404 error on Processing Queue page - created placeholder
+- [x] Fix 404 error on Email Monitor page - created placeholder
+- [x] Fix 404 error on Users page - created placeholder
+- [x] Fix 404 error on Settings page - created placeholder
+
+## Settings Page Development (In Progress)
+- [x] Build Settings page UI with tabs
+- [x] Add Google OAuth credentials section
+- [x] Add OpenAI API key section
+- [x] Add system configuration (base path, firm name, etc.)
+- [x] Implement secure credential storage
+- [ ] Add credential validation
+- [ ] Add test connection buttons

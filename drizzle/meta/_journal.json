@@ -15,6 +15,13 @@
       "when": 1761756547700,
       "tag": "0001_magenta_midnight",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1761763086642,
+      "tag": "0002_parched_apocalypse",
+      "breakpoints": true
     }
   ]
 }
