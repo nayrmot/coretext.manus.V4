@@ -217,8 +217,8 @@
 
 
 ## File Organization to Google Drive/Z: Drive (In Progress)
-- [ ] Add "Storage Mode" setting (Local Z: Drive vs Google Drive API)
-- [ ] Add Google Drive API credentials section in Settings
+- [x] Add "Storage Mode" setting (Local Z: Drive vs Google Drive API) - DONE: dropdown in Settings → Storage tab
+- [x] Add Google Drive API credentials section in Settings - DONE: textarea for service account JSON
 - [x] Create fileOrganizationService.ts with dual implementation - DONE
 - [x] Implement organizeToLocalDrive() using Node.js fs module - DONE: copies to Z: drive folders
 - [x] Implement organizeToGoogleDrive() using Google Drive API - DONE: uploads with folder creation

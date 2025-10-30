@@ -155,6 +155,8 @@ export const appRouter = router({
           basePath?: string;
           firmName?: string;
           firmDomain?: string;
+          storageMode?: string;
+          googleDriveCredentials?: string;
         };
       })
       .mutation(async ({ ctx, input }) => {
@@ -178,6 +180,12 @@ export const appRouter = router({
         }
         if (input.firmDomain) {
           await setSetting('firmDomain', input.firmDomain, false, userId);
+        }
+        if (input.storageMode) {
+          await setSetting('storage_mode', input.storageMode, false, userId);
+        }
+        if (input.googleDriveCredentials) {
+          await setSetting('google_drive_credentials', input.googleDriveCredentials, true, userId);
         }
         
         return { success: true };
