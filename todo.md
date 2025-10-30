@@ -209,3 +209,8 @@
 - [x] Use FileSpreadsheet icon for Export View preset - DONE: shows spreadsheet icon
 - [x] Highlight active preset icon - DONE: active button uses default variant (highlighted)
 - [x] Position icon buttons above the table near column controls - DONE: positioned with Settings icon
+
+## New Feature Requests (Completed - UI Cleanup)
+- [x] Remove preset selector dropdown from header (redundant with icon buttons) - DONE
+- [x] Remove "Save Preset" button from header (keep only above table) - DONE
+- [x] Remove "Columns" button from header (redundant with Settings icon above table) - DONE
