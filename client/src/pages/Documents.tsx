@@ -7,10 +7,63 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { Upload, FileText, Search, Filter, Eye, Download, Trash2 } from "lucide-react";
+import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+
+// Helper function to export table data as CSV
+function exportToCSV(data: any[], queueItems: any[], filename: string) {
+  console.log('exportToCSV called with:', { dataLength: data.length, queueLength: queueItems.length, filename });
+  
+  // Combine queue items and processed documents
+  const allRows = [
+    ...queueItems.map(item => ({
+      fileName: item.filename,
+      batesBegin: 'Pending',
+      batesEnd: '-',
+      pages: '-',
+      category: item.suggestedCategory || 'Awaiting Classification',
+      status: item.status,
+      uploaded: new Date(item.createdAt).toLocaleDateString()
+    })),
+    ...data.map(item => ({
+      fileName: item.document.filename,
+      batesBegin: item.document.batesStart || '-',
+      batesEnd: item.document.batesEnd || '-',
+      pages: item.document.pageCount || '1',
+      category: item.category?.categoryName || 'Uncategorized',
+      status: 'processed',
+      uploaded: item.document.createdAt ? new Date(item.document.createdAt).toLocaleDateString() : '-'
+    }))
+  ];
+
+  // Create CSV header
+  const headers = ['File Name', 'Bates Begin', 'Bates End', 'Pages', 'Category', 'Status', 'Uploaded'];
+  
+  // Create CSV rows
+  const csvContent = [
+    headers.join(','),
+    ...allRows.map(row => 
+      [row.fileName, row.batesBegin, row.batesEnd, row.pages, row.category, row.status, row.uploaded]
+        .map(field => `"${field}"`) // Wrap in quotes to handle commas in filenames
+        .join(',')
+    )
+  ].join('\n');
+  
+  console.log('CSV Content generated:', csvContent.substring(0, 200) + '...');
+
+  // Create blob and download
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
 
 // Helper function to get status badge color
 function getStatusColor(status: string) {
@@ -71,23 +124,39 @@ export default function Documents() {
               Upload and manage case documents
             </p>
           </div>
-          <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
-            <DialogTrigger asChild>
-              <Button size="lg" disabled={!selectedCase}>
-                <Upload className="mr-2 h-5 w-5" />
-                Upload Documents
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <UploadDocumentsForm
-                caseId={selectedCase ? Number(selectedCase) : undefined}
-                onSuccess={() => {
-                  setIsUploadDialogOpen(false);
-                  refetch();
-                }}
-              />
-            </DialogContent>
-          </Dialog>
+          <div className="flex gap-2">
+            <Button 
+              size="lg" 
+              variant="outline"
+              disabled={!selectedCase || (!filteredDocuments?.length && !queueItems.length)}
+              onClick={() => {
+                const caseName = cases?.find(c => c.id.toString() === selectedCase)?.clientName || 'case';
+                const filename = `${caseName.replace(/\s+/g, '_')}_documents_${new Date().toISOString().split('T')[0]}.csv`;
+                exportToCSV(filteredDocuments || [], queueItems, filename);
+                toast.success('Document list exported to CSV');
+              }}
+            >
+              <FileDown className="mr-2 h-5 w-5" />
+              Export CSV
+            </Button>
+            <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="lg" disabled={!selectedCase}>
+                  <Upload className="mr-2 h-5 w-5" />
+                  Upload Documents
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <UploadDocumentsForm
+                  caseId={selectedCase ? Number(selectedCase) : undefined}
+                  onSuccess={() => {
+                    setIsUploadDialogOpen(false);
+                    refetch();
+                  }}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         {/* Case Selector */}

@@ -167,3 +167,9 @@
 - [x] Add "Pages" column showing total page count - DONE
 - [x] Update document processor to calculate and store page count - DONE: using PDF.js numPages
 - [x] Update Bates numbering to assign sequential numbers for each page in multi-page PDFs - DONE: reserves range
+
+
+## New Feature Requests (Completed)
+- [x] Add CSV export button to documents table - DONE
+- [x] Export current filtered view with all columns (File Name, Bates Begin, Bates End, Pages, Category, Status, Upload Date) - DONE
+- [x] Include both pending and processed documents in export - DONE
