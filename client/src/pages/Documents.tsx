@@ -164,7 +164,9 @@ export default function Documents() {
                     <TableHeader>
                       <TableRow>
                         <TableHead>File Name</TableHead>
-                        <TableHead>Bates Number</TableHead>
+                        <TableHead>Bates Begin</TableHead>
+                        <TableHead>Bates End</TableHead>
+                        <TableHead>Pages</TableHead>
                         <TableHead>Category</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Uploaded</TableHead>
@@ -183,6 +185,12 @@ export default function Documents() {
                           </TableCell>
                           <TableCell className="font-mono text-sm text-muted-foreground">
                             Pending
+                          </TableCell>
+                          <TableCell className="font-mono text-sm text-muted-foreground">
+                            -
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">
+                            -
                           </TableCell>
                           <TableCell>
                             <Badge variant="outline" className="bg-yellow-100">
@@ -240,14 +248,20 @@ export default function Documents() {
                           <TableCell className="font-mono text-sm">
                             {item.document.batesStart || "-"}
                           </TableCell>
+                          <TableCell className="font-mono text-sm">
+                            {item.document.batesEnd || "-"}
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {item.document.pageCount || 1}
+                          </TableCell>
                           <TableCell>
                             <Badge variant="outline">
                               {item.category?.categoryName || "Uncategorized"}
                             </Badge>
                           </TableCell>
                           <TableCell>
-                            <Badge className="bg-gray-100 text-gray-800">
-                              pending
+                            <Badge className="bg-green-100 text-green-800">
+                              processed
                             </Badge>
                           </TableCell>
                           <TableCell className="text-muted-foreground text-sm">

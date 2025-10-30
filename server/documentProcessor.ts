@@ -19,8 +19,9 @@ interface ProcessingResult {
 
 /**
  * Extract text from PDF files using pdf.js
+ * Returns both text content and page count
  */
-async function extractTextFromPDF(filePath: string): Promise<string> {
+async function extractTextFromPDF(filePath: string): Promise<{ text: string; pageCount: number }> {
   try {
     const dataBuffer = await fs.readFile(filePath);
     const uint8Array = new Uint8Array(dataBuffer);
@@ -30,9 +31,10 @@ async function extractTextFromPDF(filePath: string): Promise<string> {
     const pdfDocument = await loadingTask.promise;
     
     let fullText = '';
+    const pageCount = pdfDocument.numPages;
     
     // Extract text from each page
-    for (let pageNum = 1; pageNum <= pdfDocument.numPages; pageNum++) {
+    for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
       const page = await pdfDocument.getPage(pageNum);
       const textContent = await page.getTextContent();
       const pageText = textContent.items
@@ -41,7 +43,7 @@ async function extractTextFromPDF(filePath: string): Promise<string> {
       fullText += pageText + '\n';
     }
     
-    return fullText.trim();
+    return { text: fullText.trim(), pageCount };
   } catch (error) {
     console.error('PDF text extraction error:', error);
     throw new Error('Failed to extract text from PDF');
@@ -67,12 +69,14 @@ async function extractTextFromImage(filePath: string): Promise<string> {
 
 /**
  * Extract text from document based on file type
+ * Returns text content and metadata (page count)
  */
-export async function extractText(filePath: string, mimeType: string): Promise<string> {
+export async function extractText(filePath: string, mimeType: string): Promise<{ text: string; pageCount: number }> {
   if (mimeType === 'application/pdf') {
     return await extractTextFromPDF(filePath);
   } else if (mimeType.startsWith('image/')) {
-    return await extractTextFromImage(filePath);
+    const text = await extractTextFromImage(filePath);
+    return { text, pageCount: 1 }; // Images are always 1 page
   } else {
     throw new Error(`Unsupported file type: ${mimeType}`);
   }
@@ -261,10 +265,13 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
     else if (ext === '.png') mimeType = 'image/png';
     else if (ext === '.tiff' || ext === '.tif') mimeType = 'image/tiff';
 
-    // Extract text
+    // Extract text and get page count
     let extractedText = '';
+    let pageCount = 1;
     try {
-      extractedText = await extractText(queueItem.tempPath, mimeType);
+      const extractionResult = await extractText(queueItem.tempPath, mimeType);
+      extractedText = extractionResult.text;
+      pageCount = extractionResult.pageCount;
     } catch (error) {
       console.error('Text extraction failed:', error);
       await db
@@ -308,8 +315,25 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
       };
     }
 
-    // Generate Bates number
-    const { batesNumber } = await getNextBatesNumber(queueItem.caseId);
+    // Generate Bates number range based on page count
+    const { batesNumber: batesStart, nextNumber: startNumber } = await getNextBatesNumber(queueItem.caseId);
+    
+    // Calculate ending Bates number for multi-page documents
+    let batesEnd = batesStart;
+    if (pageCount > 1) {
+      // Update case counter to reserve all numbers for this document
+      const { cases } = await import('../drizzle/schema');
+      await db.update(cases)
+        .set({ currentBatesNumber: startNumber + pageCount - 1 })
+        .where(eq(cases.id, queueItem.caseId));
+      
+      // Calculate the ending Bates number
+      const endNumber = startNumber + pageCount - 2; // -2 because we already incremented by 1
+      batesEnd = batesStart.replace(/(\d+)$/, (match) => {
+        const num = parseInt(match) + pageCount - 1;
+        return String(num).padStart(match.length, '0');
+      });
+    }
 
     // For PDFs, apply Bates label
     let batesLabeledPath: string | null = null;
@@ -317,8 +341,8 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
       const batesDir = path.join(process.cwd(), 'uploads', 'bates', queueItem.caseId.toString());
       await fs.mkdir(batesDir, { recursive: true });
       
-      batesLabeledPath = path.join(batesDir, `${batesNumber}_${queueItem.filename}`);
-      await applyBatesLabel(queueItem.tempPath, batesLabeledPath, batesNumber);
+      batesLabeledPath = path.join(batesDir, `${batesStart}_${queueItem.filename}`);
+      await applyBatesLabel(queueItem.tempPath, batesLabeledPath, batesStart);
     }
 
     // Get file stats
@@ -331,9 +355,9 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
       filename: queueItem.filename,
       originalPath: queueItem.tempPath,
       batesLabeledPath: batesLabeledPath,
-      batesStart: batesNumber,
-      batesEnd: batesNumber, // TODO: Calculate for multi-page docs
-      pageCount: 1, // TODO: Get actual page count
+      batesStart: batesStart,
+      batesEnd: batesEnd,
+      pageCount: pageCount,
       mimeType,
       fileSize: stats.size,
       source: queueItem.source,
@@ -355,7 +379,7 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
       documentId,
       extractedText,
       suggestedCategory: classification.categoryName,
-      batesNumber
+      batesNumber: batesStart
     };
 
   } catch (error) {

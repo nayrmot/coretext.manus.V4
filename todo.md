@@ -155,3 +155,15 @@
 ## New Bugs (Fixed)
 - [x] "Process Now" button fails with "Text extraction failed" error - FIXED: switched from pdf-parse to pdfjs-dist
 - [x] Document processing pipeline not working for PDF files - FIXED: using Mozilla PDF.js library now
+
+
+## New Feature Requests (User)
+- [ ] Add ability to change/edit document category after processing
+- [ ] Implement file organization to Google Drive/Z: drive with category-based folder structure
+- [ ] Update file location when category changes
+- [ ] Add category dropdown/edit UI in documents table
+- [x] Add "Bates Begin" column showing first Bates number - DONE
+- [x] Add "Bates End" column showing last Bates number (for multi-page documents) - DONE
+- [x] Add "Pages" column showing total page count - DONE
+- [x] Update document processor to calculate and store page count - DONE: using PDF.js numPages
+- [x] Update Bates numbering to assign sequential numbers for each page in multi-page PDFs - DONE: reserves range
