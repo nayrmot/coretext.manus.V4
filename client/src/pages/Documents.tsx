@@ -2,18 +2,19 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown } from "lucide-react";
+import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2 } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 
 // Helper function to export table data as CSV
-function exportToCSV(data: any[], queueItems: any[], filename: string) {
+function exportToCSV(data: any[], queueItems: any[], filename: string, selectedCaseData: any) {
   console.log('exportToCSV called with:', { dataLength: data.length, queueLength: queueItems.length, filename });
   
   // Combine queue items and processed documents
@@ -23,29 +24,42 @@ function exportToCSV(data: any[], queueItems: any[], filename: string) {
       batesBegin: 'Pending',
       batesEnd: '-',
       pages: '-',
+      batesPath: 'Pending processing',
       category: item.suggestedCategory || 'Awaiting Classification',
       status: item.status,
       uploaded: new Date(item.createdAt).toLocaleDateString()
     })),
-    ...data.map(item => ({
-      fileName: item.document.filename,
-      batesBegin: item.document.batesStart || '-',
-      batesEnd: item.document.batesEnd || '-',
-      pages: item.document.pageCount || '1',
-      category: item.category?.categoryName || 'Uncategorized',
-      status: 'processed',
-      uploaded: item.document.createdAt ? new Date(item.document.createdAt).toLocaleDateString() : '-'
-    }))
+    ...data.map(item => {
+      const batesPath = item.document.batesStart && selectedCaseData
+        ? generateBatesLabeledPath(
+            selectedCaseData.clientName,
+            item.category?.categoryName || 'Uncategorized',
+            item.document.batesStart,
+            item.document.filename,
+            selectedCaseData.zDriveBasePath || 'Z:\\\\Shared drives\\\\Clients'
+          )
+        : '-';
+      return {
+        fileName: item.document.filename,
+        batesBegin: item.document.batesStart || '-',
+        batesEnd: item.document.batesEnd || '-',
+        pages: item.document.pageCount || '1',
+        batesPath,
+        category: item.category?.categoryName || 'Uncategorized',
+        status: 'processed',
+        uploaded: item.document.createdAt ? new Date(item.document.createdAt).toLocaleDateString() : '-'
+      };
+    })
   ];
 
   // Create CSV header
-  const headers = ['File Name', 'Bates Begin', 'Bates End', 'Pages', 'Category', 'Status', 'Uploaded'];
+  const headers = ['File Name', 'Bates Begin', 'Bates End', 'Pages', 'Bates Labeled Path', 'Category', 'Status', 'Uploaded'];
   
   // Create CSV rows
   const csvContent = [
     headers.join(','),
     ...allRows.map(row => 
-      [row.fileName, row.batesBegin, row.batesEnd, row.pages, row.category, row.status, row.uploaded]
+      [row.fileName, row.batesBegin, row.batesEnd, row.pages, row.batesPath, row.category, row.status, row.uploaded]
         .map(field => `"${field}"`) // Wrap in quotes to handle commas in filenames
         .join(',')
     )
@@ -81,11 +95,33 @@ function getStatusColor(status: string) {
   }
 }
 
+// Helper function to generate Z: drive Bates Labeled path
+function generateBatesLabeledPath(caseName: string, category: string, batesNumber: string, filename: string, basePath: string = 'Z:\\Shared drives\\Clients') {
+  // Remove file extension and add Bates prefix
+  const fileExt = filename.substring(filename.lastIndexOf('.'));
+  const fileNameWithoutExt = filename.substring(0, filename.lastIndexOf('.'));
+  const batesFilename = `${batesNumber}-${fileNameWithoutExt}${fileExt}`;
+  
+  return `${basePath}\\${caseName}\\Bates Labeled\\${category}\\${batesFilename}`;
+}
+
 export default function Documents() {
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [selectedCase, setSelectedCase] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<string>("all");  
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  
+  // Column visibility state
+  const [visibleColumns, setVisibleColumns] = useState({
+    fileName: true,
+    batesBegin: true,
+    batesEnd: true,
+    pages: true,
+    batesPath: true,
+    category: true,
+    status: true,
+    uploaded: true
+  });  
   const { data: cases } = trpc.cases.list.useQuery();
   const { data: documents, isLoading, refetch } = trpc.documents.list.useQuery(
     { caseId: Number(selectedCase) },
@@ -125,14 +161,75 @@ export default function Documents() {
             </p>
           </div>
           <div className="flex gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="lg" variant="outline">
+                  <Settings2 className="mr-2 h-5 w-5" />
+                  Columns
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuLabel>Toggle Columns</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem
+                  checked={visibleColumns.fileName}
+                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, fileName: checked }))}
+                >
+                  File Name
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visibleColumns.batesBegin}
+                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, batesBegin: checked }))}
+                >
+                  Bates Begin
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visibleColumns.batesEnd}
+                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, batesEnd: checked }))}
+                >
+                  Bates End
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visibleColumns.pages}
+                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, pages: checked }))}
+                >
+                  Pages
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visibleColumns.batesPath}
+                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, batesPath: checked }))}
+                >
+                  Bates Labeled Path
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visibleColumns.category}
+                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, category: checked }))}
+                >
+                  Category
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visibleColumns.status}
+                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, status: checked }))}
+                >
+                  Status
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visibleColumns.uploaded}
+                  onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, uploaded: checked }))}
+                >
+                  Uploaded
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button 
               size="lg" 
               variant="outline"
               disabled={!selectedCase || (!filteredDocuments?.length && !queueItems.length)}
               onClick={() => {
-                const caseName = cases?.find(c => c.id.toString() === selectedCase)?.clientName || 'case';
+                const selectedCaseData = cases?.find(c => c.id.toString() === selectedCase);
+                const caseName = selectedCaseData?.clientName || 'case';
                 const filename = `${caseName.replace(/\s+/g, '_')}_documents_${new Date().toISOString().split('T')[0]}.csv`;
-                exportToCSV(filteredDocuments || [], queueItems, filename);
+                exportToCSV(filteredDocuments || [], queueItems, filename, selectedCaseData);
                 toast.success('Document list exported to CSV');
               }}
             >
@@ -232,13 +329,14 @@ export default function Documents() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>File Name</TableHead>
-                        <TableHead>Bates Begin</TableHead>
-                        <TableHead>Bates End</TableHead>
-                        <TableHead>Pages</TableHead>
-                        <TableHead>Category</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Uploaded</TableHead>
+                        {visibleColumns.fileName && <TableHead>File Name</TableHead>}
+                        {visibleColumns.batesBegin && <TableHead>Bates Begin</TableHead>}
+                        {visibleColumns.batesEnd && <TableHead>Bates End</TableHead>}
+                        {visibleColumns.pages && <TableHead>Pages</TableHead>}
+                        {visibleColumns.batesPath && <TableHead>Bates Labeled Path</TableHead>}
+                        {visibleColumns.category && <TableHead>Category</TableHead>}
+                        {visibleColumns.status && <TableHead>Status</TableHead>}
+                        {visibleColumns.uploaded && <TableHead>Uploaded</TableHead>}
                         <TableHead className="w-12"></TableHead>
                       </TableRow>
                     </TableHeader>
@@ -246,34 +344,53 @@ export default function Documents() {
                       {/* Show processing queue items first */}
                       {queueItems.map((queueItem) => (
                         <TableRow key={`queue-${queueItem.id}`} className="hover:bg-accent/50 bg-yellow-50">
-                          <TableCell className="font-medium">
-                            <div className="flex items-center gap-2">
-                              <FileText className="h-4 w-4 text-yellow-600" />
-                              {queueItem.filename}
-                            </div>
-                          </TableCell>
-                          <TableCell className="font-mono text-sm text-muted-foreground">
-                            Pending
-                          </TableCell>
-                          <TableCell className="font-mono text-sm text-muted-foreground">
-                            -
-                          </TableCell>
-                          <TableCell className="text-sm text-muted-foreground">
-                            -
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className="bg-yellow-100">
-                              {queueItem.suggestedCategory || "Awaiting Classification"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <Badge className={getStatusColor(queueItem.status)}>
-                              {queueItem.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground text-sm">
-                            {new Date(queueItem.createdAt).toLocaleDateString()}
-                          </TableCell>
+                          {visibleColumns.fileName && (
+                            <TableCell className="font-medium">
+                              <div className="flex items-center gap-2">
+                                <FileText className="h-4 w-4 text-yellow-600" />
+                                {queueItem.filename}
+                              </div>
+                            </TableCell>
+                          )}
+                          {visibleColumns.batesBegin && (
+                            <TableCell className="font-mono text-sm text-muted-foreground">
+                              Pending
+                            </TableCell>
+                          )}
+                          {visibleColumns.batesEnd && (
+                            <TableCell className="font-mono text-sm text-muted-foreground">
+                              -
+                            </TableCell>
+                          )}
+                          {visibleColumns.pages && (
+                            <TableCell className="text-sm text-muted-foreground">
+                              -
+                            </TableCell>
+                          )}
+                          {visibleColumns.batesPath && (
+                            <TableCell className="text-sm text-muted-foreground italic">
+                              Pending processing
+                            </TableCell>
+                          )}
+                          {visibleColumns.category && (
+                            <TableCell>
+                              <Badge variant="outline" className="bg-yellow-100">
+                                {queueItem.suggestedCategory || "Awaiting Classification"}
+                              </Badge>
+                            </TableCell>
+                          )}
+                          {visibleColumns.status && (
+                            <TableCell>
+                              <Badge className={getStatusColor(queueItem.status)}>
+                                {queueItem.status}
+                              </Badge>
+                            </TableCell>
+                          )}
+                          {visibleColumns.uploaded && (
+                            <TableCell className="text-muted-foreground text-sm">
+                              {new Date(queueItem.createdAt).toLocaleDateString()}
+                            </TableCell>
+                          )}
                           <TableCell>
                             <Button 
                               variant="ghost" 
@@ -306,36 +423,67 @@ export default function Documents() {
                         </TableRow>
                       ))}
                       {/* Show processed documents */}
-                      {filteredDocuments?.map((item) => (
+                      {filteredDocuments?.map((item) => {
+                        const selectedCaseData = cases?.find(c => c.id.toString() === selectedCase);
+                        const batesPath = item.document.batesStart && selectedCaseData
+                          ? generateBatesLabeledPath(
+                              selectedCaseData.clientName,
+                              item.category?.categoryName || 'Uncategorized',
+                              item.document.batesStart,
+                              item.document.filename,
+                              selectedCaseData.zDriveBasePath || 'Z:\\Shared drives\\Clients'
+                            )
+                          : '-';
+                        
+                        return (
                         <TableRow key={item.document.id} className="hover:bg-accent/50">
-                          <TableCell className="font-medium">
-                            <div className="flex items-center gap-2">
-                              <FileText className="h-4 w-4 text-blue-600" />
-                              {item.document.filename}
-                            </div>
-                          </TableCell>
-                          <TableCell className="font-mono text-sm">
-                            {item.document.batesStart || "-"}
-                          </TableCell>
-                          <TableCell className="font-mono text-sm">
-                            {item.document.batesEnd || "-"}
-                          </TableCell>
-                          <TableCell className="text-sm">
-                            {item.document.pageCount || 1}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline">
-                              {item.category?.categoryName || "Uncategorized"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <Badge className="bg-green-100 text-green-800">
-                              processed
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground text-sm">
-                            {item.document.createdAt ? new Date(item.document.createdAt).toLocaleDateString() : "-"}
-                          </TableCell>
+                          {visibleColumns.fileName && (
+                            <TableCell className="font-medium">
+                              <div className="flex items-center gap-2">
+                                <FileText className="h-4 w-4 text-blue-600" />
+                                {item.document.filename}
+                              </div>
+                            </TableCell>
+                          )}
+                          {visibleColumns.batesBegin && (
+                            <TableCell className="font-mono text-sm">
+                              {item.document.batesStart || "-"}
+                            </TableCell>
+                          )}
+                          {visibleColumns.batesEnd && (
+                            <TableCell className="font-mono text-sm">
+                              {item.document.batesEnd || "-"}
+                            </TableCell>
+                          )}
+                          {visibleColumns.pages && (
+                            <TableCell className="text-sm">
+                              {item.document.pageCount || 1}
+                            </TableCell>
+                          )}
+                          {visibleColumns.batesPath && (
+                            <TableCell className="font-mono text-xs text-muted-foreground max-w-md truncate" title={batesPath}>
+                              {batesPath}
+                            </TableCell>
+                          )}
+                          {visibleColumns.category && (
+                            <TableCell>
+                              <Badge variant="outline">
+                                {item.category?.categoryName || "Uncategorized"}
+                              </Badge>
+                            </TableCell>
+                          )}
+                          {visibleColumns.status && (
+                            <TableCell>
+                              <Badge className="bg-green-100 text-green-800">
+                                processed
+                              </Badge>
+                            </TableCell>
+                          )}
+                          {visibleColumns.uploaded && (
+                            <TableCell className="text-muted-foreground text-sm">
+                              {item.document.createdAt ? new Date(item.document.createdAt).toLocaleDateString() : "-"}
+                            </TableCell>
+                          )}
                           <TableCell>
                             <div className="flex items-center gap-1">
                               <Button variant="ghost" size="sm">
@@ -350,7 +498,8 @@ export default function Documents() {
                             </div>
                           </TableCell>
                         </TableRow>
-                      ))}
+                        );
+                      })}
                     </TableBody>
                   </Table>
                 </CardContent>

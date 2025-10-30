@@ -173,3 +173,12 @@
 - [x] Add CSV export button to documents table - DONE
 - [x] Export current filtered view with all columns (File Name, Bates Begin, Bates End, Pages, Category, Status, Upload Date) - DONE
 - [x] Include both pending and processed documents in export - DONE
+
+
+## New Feature Requests (Completed - Z: Drive Integration)
+- [x] Add "Z: Drive Base Path" configuration field to case settings (default: Z:\Shared drives\Clients) - DONE: added to database schema
+- [x] Add "Bates Labeled Path" column to documents table showing full Z: drive path - DONE: displays full path with tooltip
+- [x] Implement column visibility toggles for all document table columns - DONE: dropdown menu with checkboxes
+- [x] Update CSV export to include Bates Labeled Path column - DONE: includes full Z: drive path
+- [x] Generate Bates Labeled Path format: [Base Path]\[Case Name]\Bates Labeled\[Category]\[BATES-NUMBER]-[filename].pdf - DONE
+- [ ] Save column visibility preferences (localStorage or user settings) - TODO: currently resets on page reload

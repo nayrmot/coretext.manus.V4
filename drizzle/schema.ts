@@ -50,6 +50,8 @@ export const cases = mysqlTable("cases", {
   driveFolderPath: text("driveFolderPath"),
   /** Google Drive folder ID */
   driveFolderId: varchar("driveFolderId", { length: 128 }),
+  /** Base path for Z: drive file organization (e.g., Z:\Shared drives\Clients) */
+  zDriveBasePath: text("zDriveBasePath"),
   /** Status of the case */
   status: mysqlEnum("status", ["active", "archived", "closed"]).default("active").notNull(),
   /** User who created this case */
