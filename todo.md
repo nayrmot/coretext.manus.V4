@@ -250,3 +250,19 @@
 - [x] Delete document API call failing - "Failed to delete document" error - FIXED: added delete mutation to documents router
 - [x] Need to check if documents.delete endpoint exists in backend router - FIXED: created documents.delete endpoint
 - [x] May need to create delete mutation in tRPC router - FIXED: added deleteDocument function to db.ts
+
+
+## Bugs (Current Session - Delete Fixed!)
+- [x] Document deletion now working correctly
+- [x] Fixed by using proper tRPC mutation instead of manual fetch
+- [x] Added deleteDocument mutation with proper error handling
+- [x] Tested successfully - document removed from table
+
+## Questions/Design Decisions (Bates Numbering) - RESOLVED
+- [x] What happens to Bates numbers when a document is deleted?
+  - **DECISION**: Option A - Leave gap in sequence (preserve legal integrity)
+  - Bates numbers are NEVER reused once assigned, even if document is deleted
+  - System uses MAX(batesStart) to get next number, so gaps are preserved
+  - This is the industry-standard approach for legal document management
+  - Gaps in sequence are acceptable and expected in legal practice
+  - Example: If WICK-PLTF00001 is deleted, next document gets WICK-PLTF00010 (after 00009)

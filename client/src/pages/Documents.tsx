@@ -284,6 +284,17 @@ export default function Documents() {
     { caseId: Number(selectedCase) },
     { enabled: !!selectedCase }
   );
+  const deleteDocument = trpc.documents.delete.useMutation({
+    onSuccess: () => {
+      toast.success('Document deleted successfully');
+      refetch();
+      setDeleteDialogOpen(false);
+      setDocumentToDelete(null);
+    },
+    onError: (error) => {
+      toast.error(`Failed to delete document: ${error.message}`);
+    }
+  });
   
   // Queue items are declared earlier in the component
   
@@ -815,27 +826,14 @@ export default function Documents() {
             </Button>
             <Button 
               variant="destructive"
-              onClick={async () => {
+              disabled={deleteDocument.isPending}
+              onClick={() => {
                 if (!documentToDelete) return;
-                try {
-                  const response = await fetch(`/api/trpc/documents.delete?input=${encodeURIComponent(JSON.stringify({ id: documentToDelete }))}`, {
-                    method: 'DELETE'
-                  });
-                  if (response.ok) {
-                    toast.success('Document deleted successfully');
-                    refetch();
-                    setDeleteDialogOpen(false);
-                    setDocumentToDelete(null);
-                  } else {
-                    toast.error('Failed to delete document');
-                  }
-                } catch (error) {
-                  toast.error('Failed to delete document');
-                }
+                deleteDocument.mutate({ id: documentToDelete });
               }}
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Delete
+              {deleteDocument.isPending ? 'Deleting...' : 'Delete'}
             </Button>
           </div>
         </DialogContent>
