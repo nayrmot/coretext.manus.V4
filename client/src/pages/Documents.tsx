@@ -212,6 +212,14 @@ export default function Documents() {
   const [isSavePresetDialogOpen, setIsSavePresetDialogOpen] = useState(false);
   const [newPresetName, setNewPresetName] = useState("");
   
+  // Processing and queue state
+  const [processingItems, setProcessingItems] = useState<Set<number>>(new Set());
+  const [queueItems, setQueueItems] = useState<any[]>([]);
+  
+  // Delete confirmation dialog
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [documentToDelete, setDocumentToDelete] = useState<number | null>(null);
+  
   // Apply a preset
   const applyPreset = useCallback((presetId: string) => {
     const preset = allPresets.find(p => p.id === presetId);
@@ -277,8 +285,7 @@ export default function Documents() {
     { enabled: !!selectedCase }
   );
   
-  // Also fetch processing queue items for this case
-  const [queueItems, setQueueItems] = useState<any[]>([]);
+  // Queue items are declared earlier in the component
   
   // Fetch queue items when case is selected
   useEffect(() => {
@@ -573,8 +580,11 @@ export default function Documents() {
                             <Button 
                               variant="ghost" 
                               size="sm"
+                              disabled={processingItems.has(queueItem.id)}
                               onClick={async () => {
                                 try {
+                                  // Mark as processing
+                                  setProcessingItems(prev => new Set(prev).add(queueItem.id));
                                   toast.info('Processing document...');
                                   const response = await fetch(`/api/processing/process/${queueItem.id}`, {
                                     method: 'POST'
@@ -587,15 +597,33 @@ export default function Documents() {
                                     const queueRes = await fetch(`/api/processing/queue/${selectedCase}`);
                                     const queueData = await queueRes.json();
                                     setQueueItems(queueData.items || []);
+                                    // Remove from processing set
+                                    setProcessingItems(prev => {
+                                      const next = new Set(prev);
+                                      next.delete(queueItem.id);
+                                      return next;
+                                    });
                                   } else {
                                     toast.error(result.error || 'Processing failed');
+                                    // Remove from processing set on error
+                                    setProcessingItems(prev => {
+                                      const next = new Set(prev);
+                                      next.delete(queueItem.id);
+                                      return next;
+                                    });
                                   }
                                 } catch (error) {
                                   toast.error('Failed to process document');
+                                  // Remove from processing set on error
+                                  setProcessingItems(prev => {
+                                    const next = new Set(prev);
+                                    next.delete(queueItem.id);
+                                    return next;
+                                  });
                                 }
                               }}
                             >
-                              Process Now
+                              {processingItems.has(queueItem.id) ? 'Processing...' : 'Process Now'}
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -670,7 +698,14 @@ export default function Documents() {
                               <Button variant="ghost" size="sm">
                                 <Download className="h-4 w-4" />
                               </Button>
-                              <Button variant="ghost" size="sm">
+                              <Button 
+                                variant="ghost" 
+                                size="sm"
+                                onClick={() => {
+                                  setDocumentToDelete(item.document.id);
+                                  setDeleteDialogOpen(true);
+                                }}
+                              >
                                 <Trash2 className="h-4 w-4 text-destructive" />
                               </Button>
                             </div>
@@ -760,6 +795,47 @@ export default function Documents() {
             <Button onClick={savePreset}>
               <Save className="mr-2 h-4 w-4" />
               Save Preset
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Document</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this document? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2 pt-4">
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              variant="destructive"
+              onClick={async () => {
+                if (!documentToDelete) return;
+                try {
+                  const response = await fetch(`/api/trpc/documents.delete?input=${encodeURIComponent(JSON.stringify({ id: documentToDelete }))}`, {
+                    method: 'DELETE'
+                  });
+                  if (response.ok) {
+                    toast.success('Document deleted successfully');
+                    refetch();
+                    setDeleteDialogOpen(false);
+                    setDocumentToDelete(null);
+                  } else {
+                    toast.error('Failed to delete document');
+                  }
+                } catch (error) {
+                  toast.error('Failed to delete document');
+                }
+              }}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete
             </Button>
           </div>
         </DialogContent>

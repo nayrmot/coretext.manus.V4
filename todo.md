@@ -237,3 +237,10 @@
 - [x] Display file list with status (pending, uploading, completed, failed) - DONE: visual indicators with checkmarks/X marks
 - [x] Allow removing files from upload queue before submission - DONE: trash icon for each file
 - [x] Show overall upload progress (X of Y files uploaded) - DONE: button shows "Uploading... (2/5)" format
+
+
+## Bugs (Fixed - Current Session)
+- [x] "Process Now" button can be clicked multiple times, creating duplicate document entries - FIXED: added processingItems state tracking
+- [x] Need to disable "Process Now" button after first click or remove queue item after processing - FIXED: button shows "Processing..." and is disabled
+- [x] Delete button (trash icon) for processed documents may not be working - FIXED: added onClick handler
+- [x] Need to implement document deletion functionality - FIXED: added confirmation dialog and delete API call
