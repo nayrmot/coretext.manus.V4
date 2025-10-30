@@ -289,7 +289,7 @@ export default function Documents() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-3">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -314,6 +314,66 @@ export default function Documents() {
                       <SelectItem value="7">Photographs</SelectItem>
                     </SelectContent>
                   </Select>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full">
+                        <Settings2 className="mr-2 h-4 w-4" />
+                        Columns
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-48">
+                      <DropdownMenuLabel>Toggle Columns</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuCheckboxItem
+                        checked={visibleColumns.fileName}
+                        onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, fileName: checked }))}
+                      >
+                        File Name
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={visibleColumns.batesBegin}
+                        onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, batesBegin: checked }))}
+                      >
+                        Bates Begin
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={visibleColumns.batesEnd}
+                        onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, batesEnd: checked }))}
+                      >
+                        Bates End
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={visibleColumns.pages}
+                        onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, pages: checked }))}
+                      >
+                        Pages
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={visibleColumns.batesPath}
+                        onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, batesPath: checked }))}
+                      >
+                        Bates Labeled Path
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={visibleColumns.category}
+                        onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, category: checked }))}
+                      >
+                        Category
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={visibleColumns.status}
+                        onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, status: checked }))}
+                      >
+                        Status
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuCheckboxItem
+                        checked={visibleColumns.uploaded}
+                        onCheckedChange={(checked) => setVisibleColumns(prev => ({ ...prev, uploaded: checked }))}
+                      >
+                        Uploaded
+                      </DropdownMenuCheckboxItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </CardContent>
             </Card>

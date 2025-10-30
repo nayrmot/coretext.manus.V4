@@ -182,3 +182,6 @@
 - [x] Update CSV export to include Bates Labeled Path column - DONE: includes full Z: drive path
 - [x] Generate Bates Labeled Path format: [Base Path]\[Case Name]\Bates Labeled\[Category]\[BATES-NUMBER]-[filename].pdf - DONE
 - [ ] Save column visibility preferences (localStorage or user settings) - TODO: currently resets on page reload
+
+## New Feature Requests (Completed - UX Improvements)
+- [x] Add second "Columns" dropdown above the documents table (in filters section) for easier access while viewing data - DONE
