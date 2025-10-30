@@ -111,6 +111,10 @@ export const documents = mysqlTable("documents", {
   originalPath: text("originalPath").notNull(),
   /** Path to Bates labeled file */
   batesLabeledPath: text("batesLabeledPath"),
+  /** Google Drive file ID for original file */
+  googleDriveOriginalId: varchar("googleDriveOriginalId", { length: 128 }),
+  /** Google Drive file ID for Bates labeled file */
+  googleDriveBatesId: varchar("googleDriveBatesId", { length: 128 }),
   /** Starting Bates number */
   batesStart: varchar("batesStart", { length: 64 }),
   /** Ending Bates number (for multi-page docs) */

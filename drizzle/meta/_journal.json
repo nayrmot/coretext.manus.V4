@@ -22,6 +22,20 @@
       "when": 1761763086642,
       "tag": "0002_parched_apocalypse",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1761836992987,
+      "tag": "0003_cooing_starhawk",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1761837134681,
+      "tag": "0004_odd_steel_serpent",
+      "breakpoints": true
     }
   ]
 }

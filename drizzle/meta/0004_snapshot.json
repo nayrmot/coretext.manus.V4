@@ -1,8 +1,8 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "052e4b02-e78f-4223-9ff4-9b5e3a366b40",
-  "prevId": "ab14ac48-d2cd-4363-9ff1-7a78884de461",
+  "id": "3ae32c41-5a46-462d-b421-0ad61fe976a5",
+  "prevId": "052e4b02-e78f-4223-9ff4-9b5e3a366b40",
   "tables": {
     "caseAssignments": {
       "name": "caseAssignments",
@@ -295,6 +295,20 @@
         "batesLabeledPath": {
           "name": "batesLabeledPath",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "googleDriveOriginalId": {
+          "name": "googleDriveOriginalId",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "googleDriveBatesId": {
+          "name": "googleDriveBatesId",
+          "type": "varchar(128)",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

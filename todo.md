@@ -214,3 +214,18 @@
 - [x] Remove preset selector dropdown from header (redundant with icon buttons) - DONE
 - [x] Remove "Save Preset" button from header (keep only above table) - DONE
 - [x] Remove "Columns" button from header (redundant with Settings icon above table) - DONE
+
+
+## File Organization to Google Drive/Z: Drive (In Progress)
+- [ ] Add "Storage Mode" setting (Local Z: Drive vs Google Drive API)
+- [ ] Add Google Drive API credentials section in Settings
+- [x] Create fileOrganizationService.ts with dual implementation - DONE
+- [x] Implement organizeToLocalDrive() using Node.js fs module - DONE: copies to Z: drive folders
+- [x] Implement organizeToGoogleDrive() using Google Drive API - DONE: uploads with folder creation
+- [x] Add googleDriveFileId fields to documents table schema - DONE: googleDriveOriginalId and googleDriveBatesId
+- [ ] Integrate file organization into document processor after Bates labeling
+- [ ] Copy files to both Original and Bates Labeled folders
+- [ ] Store file paths/IDs in database
+- [ ] Add error handling for file organization failures
+- [ ] Test local Z: drive mode
+- [ ] Test Google Drive API mode
