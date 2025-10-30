@@ -201,3 +201,11 @@
 
 ## New Feature Requests (Completed - UX Refinement)
 - [x] Move column dropdown from filters section to directly above the table, aligned with File Name column header - DONE
+
+## New Feature Requests (Completed - Preset Icons)
+- [x] Replace preset dropdown with 3 icon buttons for quick preset switching - DONE
+- [x] Use List icon for Minimal preset - DONE: shows simple list icon
+- [x] Use LayoutGrid icon for Full Details preset - DONE: shows grid icon
+- [x] Use FileSpreadsheet icon for Export View preset - DONE: shows spreadsheet icon
+- [x] Highlight active preset icon - DONE: active button uses default variant (highlighted)
+- [x] Position icon buttons above the table near column controls - DONE: positioned with Settings icon

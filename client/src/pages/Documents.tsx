@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectLabel, SelectSeparator, SelectGroup } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2, Save } from "lucide-react";
+import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2, Save, List, LayoutGrid, FileSpreadsheet } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -509,11 +509,36 @@ export default function Documents() {
 
             {/* Column Controls - Above Table */}
             <div className="flex items-center gap-2 px-1">
+              <div className="flex items-center gap-1">
+                <Button
+                  variant={currentPresetId === 'minimal' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => applyPreset('minimal')}
+                  title="Minimal View"
+                >
+                  <List className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant={currentPresetId === 'full' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => applyPreset('full')}
+                  title="Full Details"
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant={currentPresetId === 'export' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => applyPreset('export')}
+                  title="Export View"
+                >
+                  <FileSpreadsheet className="h-4 w-4" />
+                </Button>
+              </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
-                    <Settings2 className="mr-2 h-4 w-4" />
-                    Columns
+                    <Settings2 className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-48">
