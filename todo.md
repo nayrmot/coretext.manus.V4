@@ -198,3 +198,6 @@
 - [ ] Implement drag-and-drop column reordering in documents table
 - [ ] Save column order in presets along with visibility
 - [ ] Add visual drag handles to column headers
+
+## New Feature Requests (Completed - UX Refinement)
+- [x] Move column dropdown from filters section to directly above the table, aligned with File Name column header - DONE
