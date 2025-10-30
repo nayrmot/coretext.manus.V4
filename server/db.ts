@@ -375,3 +375,13 @@ export async function setSetting(key: string, value: string, isEncrypted: boolea
     });
   }
 }
+
+/**
+ * Delete a document by ID
+ */
+export async function deleteDocument(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.delete(documents).where(eq(documents.id, id));
+}

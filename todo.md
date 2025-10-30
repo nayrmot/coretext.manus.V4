@@ -244,3 +244,9 @@
 - [x] Need to disable "Process Now" button after first click or remove queue item after processing - FIXED: button shows "Processing..." and is disabled
 - [x] Delete button (trash icon) for processed documents may not be working - FIXED: added onClick handler
 - [x] Need to implement document deletion functionality - FIXED: added confirmation dialog and delete API call
+
+
+## Bugs (Fixed - Delete Not Working)
+- [x] Delete document API call failing - "Failed to delete document" error - FIXED: added delete mutation to documents router
+- [x] Need to check if documents.delete endpoint exists in backend router - FIXED: created documents.delete endpoint
+- [x] May need to create delete mutation in tRPC router - FIXED: added deleteDocument function to db.ts

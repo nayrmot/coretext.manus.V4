@@ -204,6 +204,19 @@ export const appRouter = router({
         const { getDocumentsForCase } = await import("./db");
         return await getDocumentsForCase(input.caseId);
       }),
+    
+    delete: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('id' in val)) {
+          throw new Error('Invalid input: expected object with id');
+        }
+        return val as { id: number };
+      })
+      .mutation(async ({ input }) => {
+        const { deleteDocument } = await import("./db");
+        await deleteDocument(input.id);
+        return { success: true };
+      }),
   }),
   
   categories: router({
