@@ -303,7 +303,11 @@ export default function Documents() {
     if (selectedCase) {
       fetch(`/api/processing/queue/${selectedCase}`)
         .then(res => res.json())
-        .then(data => setQueueItems(data.items || []))
+        .then(data => {
+          // Only show pending queue items (not completed/failed)
+          const pendingItems = (data.items || []).filter((item: any) => item.status === 'pending');
+          setQueueItems(pendingItems);
+        })
         .catch(err => console.error('Failed to fetch queue:', err));
     } else {
       setQueueItems([]);
@@ -604,10 +608,11 @@ export default function Documents() {
                                   if (result.success) {
                                     toast.success('Document processed successfully!');
                                     refetch();
-                                    // Refresh queue items
+                                    // Refresh queue items (only pending)
                                     const queueRes = await fetch(`/api/processing/queue/${selectedCase}`);
                                     const queueData = await queueRes.json();
-                                    setQueueItems(queueData.items || []);
+                                    const pendingItems = (queueData.items || []).filter((item: any) => item.status === 'pending');
+                                    setQueueItems(pendingItems);
                                     // Remove from processing set
                                     setProcessingItems(prev => {
                                       const next = new Set(prev);

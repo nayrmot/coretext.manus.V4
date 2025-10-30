@@ -266,3 +266,10 @@
   - This is the industry-standard approach for legal document management
   - Gaps in sequence are acceptable and expected in legal practice
   - Example: If WICK-PLTF00001 is deleted, next document gets WICK-PLTF00010 (after 00009)
+
+
+## Bugs (Current Session - Queue Cleanup Fixed!)
+- [x] When a document is deleted, the processing queue item remains visible - FIXED
+- [x] Frontend now filters to only show pending queue items - FIXED
+- [x] Backend now deletes queue items after successful processing (instead of marking completed) - FIXED
+- [x] Queue no longer shows processed documents with "Process Now" button - FIXED

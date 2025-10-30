@@ -368,10 +368,9 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
 
     const documentId = Number((result as any).insertId || (result as any)[0]?.insertId);
 
-    // Mark queue item as completed
+    // Delete queue item after successful processing
     await db
-      .update(processingQueue)
-      .set({ status: 'completed' })
+      .delete(processingQueue)
       .where(eq(processingQueue.id, queueItemId));
 
     return {
