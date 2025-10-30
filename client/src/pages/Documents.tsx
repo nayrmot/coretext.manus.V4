@@ -5,10 +5,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectLabel, SelectSeparator, SelectGroup } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2 } from "lucide-react";
+import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2, Save } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -95,6 +95,74 @@ function getStatusColor(status: string) {
   }
 }
 
+// Column visibility preset type
+type ColumnVisibility = {
+  fileName: boolean;
+  batesBegin: boolean;
+  batesEnd: boolean;
+  pages: boolean;
+  batesPath: boolean;
+  category: boolean;
+  status: boolean;
+  uploaded: boolean;
+};
+
+type ColumnPreset = {
+  id: string;
+  name: string;
+  columns: ColumnVisibility;
+  isDefault: boolean;
+};
+
+// Default column presets
+const DEFAULT_PRESETS: ColumnPreset[] = [
+  {
+    id: 'minimal',
+    name: 'Minimal',
+    isDefault: true,
+    columns: {
+      fileName: true,
+      batesBegin: true,
+      batesEnd: false,
+      pages: false,
+      batesPath: false,
+      category: true,
+      status: true,
+      uploaded: false
+    }
+  },
+  {
+    id: 'full',
+    name: 'Full Details',
+    isDefault: true,
+    columns: {
+      fileName: true,
+      batesBegin: true,
+      batesEnd: true,
+      pages: true,
+      batesPath: true,
+      category: true,
+      status: true,
+      uploaded: true
+    }
+  },
+  {
+    id: 'export',
+    name: 'Export View',
+    isDefault: true,
+    columns: {
+      fileName: true,
+      batesBegin: true,
+      batesEnd: true,
+      pages: true,
+      batesPath: true,
+      category: true,
+      status: false,
+      uploaded: true
+    }
+  }
+];
+
 // Helper function to generate Z: drive Bates Labeled path
 function generateBatesLabeledPath(caseName: string, category: string, batesNumber: string, filename: string, basePath: string = 'Z:\\Shared drives\\Clients') {
   // Remove file extension and add Bates prefix
@@ -111,17 +179,98 @@ export default function Documents() {
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   
-  // Column visibility state
-  const [visibleColumns, setVisibleColumns] = useState({
-    fileName: true,
-    batesBegin: true,
-    batesEnd: true,
-    pages: true,
-    batesPath: true,
-    category: true,
-    status: true,
-    uploaded: true
-  });  
+  // Load custom presets from localStorage
+  const [customPresets, setCustomPresets] = useState<ColumnPreset[]>(() => {
+    const saved = localStorage.getItem('columnPresets');
+    return saved ? JSON.parse(saved) : [];
+  });
+  
+  // All presets (default + custom)
+  const allPresets = [...DEFAULT_PRESETS, ...customPresets];
+  
+  // Current preset selection
+  const [currentPresetId, setCurrentPresetId] = useState<string>(() => {
+    return localStorage.getItem('currentPreset') || 'full';
+  });
+  
+  // Column visibility state - initialize from current preset
+  const [visibleColumns, setVisibleColumns] = useState<ColumnVisibility>(() => {
+    const preset = allPresets.find(p => p.id === currentPresetId);
+    return preset ? preset.columns : {
+      fileName: true,
+      batesBegin: true,
+      batesEnd: true,
+      pages: true,
+      batesPath: true,
+      category: true,
+      status: true,
+      uploaded: true
+    };
+  });
+  
+  // Save preset dialog state
+  const [isSavePresetDialogOpen, setIsSavePresetDialogOpen] = useState(false);
+  const [newPresetName, setNewPresetName] = useState("");
+  
+  // Apply a preset
+  const applyPreset = useCallback((presetId: string) => {
+    const preset = allPresets.find(p => p.id === presetId);
+    if (preset) {
+      setVisibleColumns(preset.columns);
+      setCurrentPresetId(presetId);
+      localStorage.setItem('currentPreset', presetId);
+      toast.success(`Applied preset: ${preset.name}`);
+    }
+  }, [allPresets]);
+  
+  // Save current columns as new preset
+  const savePreset = useCallback(() => {
+    if (!newPresetName.trim()) {
+      toast.error('Please enter a preset name');
+      return;
+    }
+    
+    const newPreset: ColumnPreset = {
+      id: `custom-${Date.now()}`,
+      name: newPresetName.trim(),
+      columns: { ...visibleColumns },
+      isDefault: false
+    };
+    
+    const updated = [...customPresets, newPreset];
+    setCustomPresets(updated);
+    localStorage.setItem('columnPresets', JSON.stringify(updated));
+    setCurrentPresetId(newPreset.id);
+    localStorage.setItem('currentPreset', newPreset.id);
+    
+    setIsSavePresetDialogOpen(false);
+    setNewPresetName("");
+    toast.success(`Saved preset: ${newPreset.name}`);
+  }, [newPresetName, visibleColumns, customPresets]);
+  
+  // Delete a custom preset
+  const deletePreset = useCallback((presetId: string) => {
+    const updated = customPresets.filter(p => p.id !== presetId);
+    setCustomPresets(updated);
+    localStorage.setItem('columnPresets', JSON.stringify(updated));
+    
+    // If deleting current preset, switch to default
+    if (currentPresetId === presetId) {
+      applyPreset('full');
+    }
+    
+    toast.success('Preset deleted');
+  }, [customPresets, currentPresetId, applyPreset]);
+  
+  // Save column changes to localStorage when they change
+  useEffect(() => {
+    // Only save if not using a preset (custom configuration)
+    const currentPreset = allPresets.find(p => p.id === currentPresetId);
+    if (currentPreset && JSON.stringify(currentPreset.columns) !== JSON.stringify(visibleColumns)) {
+      // Columns changed from preset - mark as custom
+      setCurrentPresetId('custom');
+    }
+  }, [visibleColumns, currentPresetId, allPresets]);  
   const { data: cases } = trpc.cases.list.useQuery();
   const { data: documents, isLoading, refetch } = trpc.documents.list.useQuery(
     { caseId: Number(selectedCase) },
@@ -161,6 +310,46 @@ export default function Documents() {
             </p>
           </div>
           <div className="flex gap-2">
+            {/* Preset Selector */}
+            <Select value={currentPresetId} onValueChange={applyPreset}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Select preset..." />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectLabel>Default Presets</SelectLabel>
+                  {DEFAULT_PRESETS.map(preset => (
+                    <SelectItem key={preset.id} value={preset.id}>
+                      {preset.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+                {customPresets.length > 0 && (
+                  <>
+                    <SelectSeparator />
+                    <SelectGroup>
+                      <SelectLabel>Custom Presets</SelectLabel>
+                      {customPresets.map(preset => (
+                        <SelectItem key={preset.id} value={preset.id}>
+                          {preset.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </>
+                )}
+              </SelectContent>
+            </Select>
+            
+            {/* Save Preset Button */}
+            <Button 
+              size="lg" 
+              variant="outline"
+              onClick={() => setIsSavePresetDialogOpen(true)}
+            >
+              <Save className="mr-2 h-5 w-5" />
+              Save Preset
+            </Button>
+            
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="lg" variant="outline">
@@ -596,6 +785,56 @@ export default function Documents() {
           </Card>
         )}
       </div>
+      
+      {/* Save Preset Dialog */}
+      <Dialog open={isSavePresetDialogOpen} onOpenChange={setIsSavePresetDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Save Column Preset</DialogTitle>
+            <DialogDescription>
+              Save your current column visibility settings as a preset for quick access later.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="preset-name">Preset Name</Label>
+              <Input
+                id="preset-name"
+                placeholder="e.g., My Custom View"
+                value={newPresetName}
+                onChange={(e) => setNewPresetName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    savePreset();
+                  }
+                }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Current Column Settings</Label>
+              <div className="text-sm text-muted-foreground space-y-1">
+                {Object.entries(visibleColumns).map(([key, value]) => (
+                  value && (
+                    <div key={key} className="flex items-center gap-2">
+                      <Eye className="h-3 w-3" />
+                      <span className="capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}</span>
+                    </div>
+                  )
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setIsSavePresetDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={savePreset}>
+              <Save className="mr-2 h-4 w-4" />
+              Save Preset
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

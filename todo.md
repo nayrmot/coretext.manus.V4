@@ -185,3 +185,16 @@
 
 ## New Feature Requests (Completed - UX Improvements)
 - [x] Add second "Columns" dropdown above the documents table (in filters section) for easier access while viewing data - DONE
+
+## New Feature Requests (Current Session - Column Presets)
+- [ ] Add ability to save current column visibility as named preset
+- [ ] Add preset selector dropdown to quickly switch between saved presets
+- [ ] Include default presets: "Minimal", "Full Details", "Export View"
+- [ ] Add manage presets dialog to rename/delete custom presets
+- [ ] Store presets in localStorage for persistence
+- [ ] Auto-save last used preset and restore on page load
+
+## Future Enhancements (Backlog)
+- [ ] Implement drag-and-drop column reordering in documents table
+- [ ] Save column order in presets along with visibility
+- [ ] Add visual drag handles to column headers
