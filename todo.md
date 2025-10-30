@@ -229,3 +229,11 @@
 - [ ] Add error handling for file organization failures
 - [ ] Test local Z: drive mode
 - [ ] Test Google Drive API mode
+
+
+## New Feature Requests (Completed - Bulk Upload)
+- [x] Add multiple file selection support to upload dialog - DONE: already supported with 'multiple' attribute
+- [x] Show upload progress for each file individually - DONE: color-coded backgrounds and status icons
+- [x] Display file list with status (pending, uploading, completed, failed) - DONE: visual indicators with checkmarks/X marks
+- [x] Allow removing files from upload queue before submission - DONE: trash icon for each file
+- [x] Show overall upload progress (X of Y files uploaded) - DONE: button shows "Uploading... (2/5)" format

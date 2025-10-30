@@ -776,6 +776,8 @@ interface UploadDocumentsFormProps {
 function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<Record<number, { status: 'pending' | 'uploading' | 'completed' | 'failed', progress: number, error?: string }>>({});
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -812,33 +814,75 @@ function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
       return;
     }
 
-    try {
-      const formData = new FormData();
-      formData.append('caseId', caseId.toString());
+    setIsUploading(true);
+    
+    // Initialize progress for all files
+    const initialProgress: Record<number, { status: 'pending' | 'uploading' | 'completed' | 'failed', progress: number, error?: string }> = {};
+    files.forEach((_, index) => {
+      initialProgress[index] = { status: 'pending', progress: 0 };
+    });
+    setUploadProgress(initialProgress);
+
+    let successCount = 0;
+    let failCount = 0;
+
+    // Upload files one by one
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
       
-      files.forEach((file) => {
+      try {
+        // Update status to uploading
+        setUploadProgress(prev => ({
+          ...prev,
+          [i]: { status: 'uploading', progress: 0 }
+        }));
+
+        const formData = new FormData();
+        formData.append('caseId', caseId.toString());
         formData.append('files', file);
-      });
 
-      toast.info(`Uploading ${files.length} file(s)...`);
-      
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
+        const response = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        });
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Upload failed');
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Upload failed');
+        }
+
+        // Mark as completed
+        setUploadProgress(prev => ({
+          ...prev,
+          [i]: { status: 'completed', progress: 100 }
+        }));
+        successCount++;
+      } catch (error) {
+        console.error(`Upload error for ${file.name}:`, error);
+        setUploadProgress(prev => ({
+          ...prev,
+          [i]: { 
+            status: 'failed', 
+            progress: 0,
+            error: error instanceof Error ? error.message : 'Upload failed'
+          }
+        }));
+        failCount++;
       }
+    }
 
-      const result = await response.json();
-      toast.success(`${result.filesUploaded} file(s) uploaded successfully and queued for processing!`);
+    setIsUploading(false);
+
+    // Show summary
+    if (successCount > 0 && failCount === 0) {
+      toast.success(`${successCount} file(s) uploaded successfully and queued for processing!`);
       setFiles([]);
+      setUploadProgress({});
       onSuccess();
-    } catch (error) {
-      console.error('Upload error:', error);
-      toast.error(error instanceof Error ? error.message : 'Upload failed');
+    } else if (successCount > 0 && failCount > 0) {
+      toast.warning(`${successCount} file(s) uploaded, ${failCount} failed`);
+    } else {
+      toast.error(`All ${failCount} file(s) failed to upload`);
     }
   };
 
@@ -889,42 +933,81 @@ function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
         {files.length > 0 && (
           <div className="space-y-2">
             <Label>Selected Files ({files.length})</Label>
-            <div className="max-h-48 overflow-y-auto space-y-2">
-              {files.map((file, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between p-3 bg-accent/50 rounded-lg"
-                >
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <FileText className="h-5 w-5 text-blue-600 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">{file.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {(file.size / 1024 / 1024).toFixed(2)} MB
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeFile(index)}
+            <div className="max-h-64 overflow-y-auto space-y-2">
+              {files.map((file, index) => {
+                const progress = uploadProgress[index];
+                const statusColors = {
+                  pending: 'bg-gray-100',
+                  uploading: 'bg-blue-50 border-blue-200',
+                  completed: 'bg-green-50 border-green-200',
+                  failed: 'bg-red-50 border-red-200'
+                };
+                const statusIcons = {
+                  pending: null,
+                  uploading: <div className="animate-spin h-4 w-4 border-2 border-blue-600 border-t-transparent rounded-full" />,
+                  completed: <div className="h-4 w-4 bg-green-600 rounded-full flex items-center justify-center text-white text-xs">✓</div>,
+                  failed: <div className="h-4 w-4 bg-red-600 rounded-full flex items-center justify-center text-white text-xs">✗</div>
+                };
+
+                return (
+                  <div
+                    key={index}
+                    className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                      progress ? statusColors[progress.status] : 'bg-accent/50 border-transparent'
+                    }`}
                   >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
-                </div>
-              ))}
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <FileText className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium truncate">{file.name}</p>
+                          {progress && statusIcons[progress.status]}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm text-muted-foreground">
+                            {(file.size / 1024 / 1024).toFixed(2)} MB
+                          </p>
+                          {progress && progress.status === 'failed' && progress.error && (
+                            <p className="text-xs text-red-600">• {progress.error}</p>
+                          )}
+                          {progress && progress.status === 'completed' && (
+                            <p className="text-xs text-green-600">• Uploaded</p>
+                          )}
+                          {progress && progress.status === 'uploading' && (
+                            <p className="text-xs text-blue-600">• Uploading...</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    {!isUploading && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeFile(index)}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
 
         {/* Upload Button */}
         <div className="flex justify-end gap-2 pt-4">
-          <Button variant="outline" onClick={() => setFiles([])}>
-            Clear All
-          </Button>
-          <Button onClick={handleUpload} disabled={files.length === 0}>
+          {!isUploading && (
+            <Button variant="outline" onClick={() => { setFiles([]); setUploadProgress({}); }}>
+              Clear All
+            </Button>
+          )}
+          <Button onClick={handleUpload} disabled={files.length === 0 || isUploading}>
             <Upload className="mr-2 h-4 w-4" />
-            Upload {files.length > 0 && `(${files.length})`}
+            {isUploading 
+              ? `Uploading... (${Object.values(uploadProgress).filter(p => p.status === 'completed').length}/${files.length})`
+              : `Upload ${files.length > 0 ? `(${files.length})` : ''}`
+            }
           </Button>
         </div>
       </div>
