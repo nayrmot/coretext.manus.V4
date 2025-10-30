@@ -542,8 +542,17 @@ export default function Documents() {
                     </TableHeader>
                     <TableBody>
                       {/* Show processing queue items first */}
-                      {queueItems.map((queueItem) => (
-                        <TableRow key={`queue-${queueItem.id}`} className="hover:bg-accent/50 bg-yellow-50">
+                      {queueItems.map((queueItem) => {
+                        const isProcessing = processingItems.has(queueItem.id);
+                        return (
+                          <TableRow 
+                            key={`queue-${queueItem.id}`} 
+                            className={`hover:bg-accent/50 transition-colors ${
+                              isProcessing 
+                                ? 'bg-blue-50 border-l-4 border-l-blue-500 animate-pulse' 
+                                : 'bg-yellow-50'
+                            }`}
+                          >
                           {visibleColumns.fileName && (
                             <TableCell className="font-medium">
                               <div className="flex items-center gap-2">
@@ -595,7 +604,7 @@ export default function Documents() {
                             <Button 
                               variant="ghost" 
                               size="sm"
-                              disabled={processingItems.has(queueItem.id)}
+                              disabled={isProcessing}
                               onClick={async () => {
                                 try {
                                   // Mark as processing
@@ -639,11 +648,15 @@ export default function Documents() {
                                 }
                               }}
                             >
-                              {processingItems.has(queueItem.id) ? 'Processing...' : 'Process Now'}
+                              {isProcessing && (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              )}
+                              {isProcessing ? 'Processing...' : 'Process Now'}
                             </Button>
                           </TableCell>
-                        </TableRow>
-                      ))}
+                          </TableRow>
+                        );
+                      })}
                       {/* Show processed documents */}
                       {filteredDocuments?.map((item) => {
                         const selectedCaseData = cases?.find(c => c.id.toString() === selectedCase);

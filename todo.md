@@ -273,3 +273,9 @@
 - [x] Frontend now filters to only show pending queue items - FIXED
 - [x] Backend now deletes queue items after successful processing (instead of marking completed) - FIXED
 - [x] Queue no longer shows processed documents with "Process Now" button - FIXED
+
+
+## New Feature Requests (Current Session - Visual Processing Indicator) - COMPLETED
+- [x] Add spinner/loading icon when document is being processed - DONE: Loader2 icon with spin animation
+- [x] Add visual feedback in table row during processing - DONE: Blue background with pulse animation and left border
+- [x] Show processing state clearly to prevent confusion - DONE: Distinct visual states for pending/processing/processed
