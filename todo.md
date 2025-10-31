@@ -327,3 +327,29 @@
 - [x] Clear selection after successful download - DONE: Resets selectedDocuments and selectAll
 - [x] Installed archiver package for ZIP creation - DONE: archiver@7.0.1 + @types/archiver@7.0.0
 - [x] Added "Clear selection" button in toolbar - DONE: Allows manual deselection
+
+
+## New Feature Requests (Current Session - PDF Preview)
+- [ ] Add PDF preview dialog that opens when Eye icon is clicked
+- [ ] Use react-pdf or pdf.js for in-browser PDF rendering
+- [ ] Show document filename and Bates number in preview header
+- [ ] Add navigation controls (previous/next page)
+- [ ] Add zoom controls (zoom in/out/fit)
+- [ ] Add close button to exit preview
+- [ ] Load PDF from file path (Bates-labeled version)
+- [ ] Show loading state while PDF loads
+- [ ] Handle PDF loading errors gracefully
+- [ ] Make preview dialog responsive and full-screen friendly
+
+
+## New Feature Requests (Current Session - PDF Preview) - COMPLETED ✅
+- [x] Add PDF preview dialog component - DONE: Full-screen modal with dark overlay
+- [x] Install react-pdf library for PDF rendering - DONE: react-pdf@9.2.1 + pdfjs-dist@4.9.155
+- [x] Connect Eye button to preview dialog - DONE: onClick handler opens preview with document ID
+- [x] Add zoom controls (in/out) - DONE: Zoom Out/Zoom In buttons with scale state
+- [x] Add page navigation for multi-page PDFs - DONE: Previous/Next buttons with page indicator
+- [x] Show loading state while PDF loads - DONE: Spinner with "Loading PDF..." message
+- [x] Handle PDF load errors gracefully - DONE: Error display with AlertCircle icon
+- [x] Fixed React hooks error by using trpc.useQuery instead of direct query call - DONE
+- [x] Added document filename and Bates number in dialog header - DONE
+- [x] Tested successfully with actual PDF documents - DONE

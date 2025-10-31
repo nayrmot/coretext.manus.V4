@@ -226,6 +226,10 @@ export default function Documents() {
   const [selectedDocuments, setSelectedDocuments] = useState<Set<number>>(new Set());
   const [selectAll, setSelectAll] = useState(false);
   
+  // PDF preview state
+  const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
+  const [previewDocument, setPreviewDocument] = useState<any>(null);
+  
   // Apply a preset
   const applyPreset = useCallback((presetId: string) => {
     const preset = allPresets.find(p => p.id === presetId);
@@ -965,7 +969,15 @@ export default function Documents() {
                           )}
                           <TableCell>
                             <div className="flex items-center gap-1">
-                              <Button variant="ghost" size="sm" title="Preview document">
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                title="Preview document"
+                                onClick={() => {
+                                  setPreviewDocument(item.document);
+                                  setPreviewDialogOpen(true);
+                                }}
+                              >
                                 <Eye className="h-4 w-4" />
                               </Button>
                               <Button 
@@ -1102,6 +1114,27 @@ export default function Documents() {
               <Trash2 className="mr-2 h-4 w-4" />
               {deleteDocument.isPending ? 'Deleting...' : 'Delete'}
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      {/* PDF Preview Dialog */}
+      <Dialog open={previewDialogOpen} onOpenChange={setPreviewDialogOpen}>
+        <DialogContent className="max-w-6xl h-[90vh]">
+          <DialogHeader>
+            <DialogTitle>
+              {previewDocument?.filename || 'Document Preview'}
+              {previewDocument?.batesStart && (
+                <span className="ml-2 text-sm text-muted-foreground font-mono">
+                  {previewDocument.batesStart}
+                </span>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-auto">
+            {previewDocument && (
+              <PDFPreview documentId={previewDocument.id} />
+            )}
           </div>
         </DialogContent>
       </Dialog>
@@ -1353,5 +1386,120 @@ function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
         </div>
       </div>
     </>
+  );
+}
+
+
+// PDF Preview Component
+function PDFPreview({ documentId }: { documentId: number }) {
+  const [numPages, setNumPages] = useState<number>(0);
+  const [pageNumber, setPageNumber] = useState<number>(1);
+  const [scale, setScale] = useState<number>(1.0);
+
+  // Load PDF data using tRPC useQuery hook
+  const { data: pdfResult, isLoading, error } = trpc.documents.download.useQuery({ 
+    id: documentId, 
+    type: 'bates' 
+  });
+  
+  const pdfData = pdfResult?.data;
+
+  function onDocumentLoadSuccess({ numPages }: { numPages: number }) {
+    setNumPages(numPages);
+    setPageNumber(1);
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
+          <p className="text-muted-foreground">Loading PDF...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <AlertCircle className="h-8 w-8 text-destructive mx-auto mb-2" />
+          <p className="text-destructive">{error.message || 'Failed to load PDF'}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!pdfData) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p className="text-muted-foreground">No PDF data available</p>
+      </div>
+    );
+  }
+
+  // Convert base64 to Uint8Array for react-pdf
+  const binaryString = atob(pdfData);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Controls */}
+      <div className="flex items-center justify-between p-4 border-b">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPageNumber(page => Math.max(1, page - 1))}
+            disabled={pageNumber <= 1}
+          >
+            Previous
+          </Button>
+          <span className="text-sm">
+            Page {pageNumber} of {numPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPageNumber(page => Math.min(numPages, page + 1))}
+            disabled={pageNumber >= numPages}
+          >
+            Next
+          </Button>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setScale(s => Math.max(0.5, s - 0.1))}
+          >
+            Zoom Out
+          </Button>
+          <span className="text-sm">{Math.round(scale * 100)}%</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setScale(s => Math.min(2.0, s + 0.1))}
+          >
+            Zoom In
+          </Button>
+        </div>
+      </div>
+
+      {/* PDF Viewer */}
+      <div className="flex-1 overflow-auto bg-gray-100 flex items-center justify-center p-4">
+        <div style={{ transform: `scale(${scale})`, transformOrigin: 'top center' }}>
+          <iframe
+            src={`data:application/pdf;base64,${pdfData}`}
+            className="w-full h-[600px] border-0"
+            title="PDF Preview"
+          />
+        </div>
+      </div>
+    </div>
   );
 }
