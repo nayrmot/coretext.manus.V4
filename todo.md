@@ -418,3 +418,24 @@
 - [x] Simple, reliable solution with built-in browser PDF controls (zoom, navigation, download)
 - [x] No complex JavaScript libraries or worker configuration needed
 - [x] Cross-browser compatible and works in all modern browsers
+
+
+## Bugs (Current Session - Case Selection Errors) - RESOLVED
+- [x] Getting "2 errors" when selecting a case on Documents page - RESOLVED: Error was temporary
+- [x] Page shows "Loading documents..." but gets stuck - RESOLVED: Working now
+- [x] Checked browser console - no errors found
+- [x] Case selection working correctly now
+
+## Bugs (Current Session - Blank PDF Preview) - IN PROGRESS
+- [ ] PDF preview dialog opens but shows blank white page
+- [ ] Object/embed tag not loading PDF in production environment
+- [ ] Need to check browser console for specific errors
+- [ ] May need to add error handling or fallback approach
+
+
+## Bugs (Current Session - Sandboxed Iframe Blocking PDF) - FIXED ✅
+- [x] PDF preview shows blank page due to sandboxed iframe error
+- [x] Error: "Failed to load as a plugin, because the frame into which the plugin is loading is sandboxed"
+- [x] Fixed by opening PDF in new browser tab instead of embedding in dialog
+- [x] Uses Chrome's native PDF viewer with full features (zoom, print, download)
+- [x] Better UX than embedded viewer - gives full browser window

@@ -202,7 +202,12 @@ export const appRouter = router({
       })
       .query(async ({ input }) => {
         const { getDocumentsForCase } = await import("./db");
-        return await getDocumentsForCase(input.caseId);
+        const docs = await getDocumentsForCase(input.caseId);
+        console.log('[Documents List] Returning', docs.length, 'documents');
+        if (docs.length > 0) {
+          console.log('[Documents List] First document ID:', docs[0].document?.id, 'filename:', docs[0].document?.filename);
+        }
+        return docs;
       }),
     
     delete: protectedProcedure

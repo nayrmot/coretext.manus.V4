@@ -974,8 +974,9 @@ export default function Documents() {
                                 size="sm" 
                                 title="Preview document"
                                 onClick={() => {
-                                  setPreviewDocument(item.document);
-                                  setPreviewDialogOpen(true);
+                                  // Open PDF in new tab to avoid sandbox restrictions
+                                  const pdfUrl = `/api/files/pdf/${item.document.id}`;
+                                  window.open(pdfUrl, '_blank');
                                 }}
                               >
                                 <Eye className="h-4 w-4" />
@@ -1398,11 +1399,13 @@ function PDFPreview({ documentId }: { documentId: number }) {
 
   // Generate PDF URL
   useEffect(() => {
+    console.log('[PDFPreview] Component received documentId:', documentId, 'type:', typeof documentId);
     setIsLoading(true);
     setLoadError(null);
     
     // Use the Express endpoint that serves PDFs with proper headers
     const url = `/api/files/pdf/${documentId}`;
+    console.log('[PDFPreview] Generated URL:', url);
     setPdfUrl(url);
     setIsLoading(false);
   }, [documentId]);

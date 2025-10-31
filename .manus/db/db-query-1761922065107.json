@@ -1,0 +1,36 @@
+{
+  "query": "SHOW CREATE TABLE documents",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SHOW CREATE TABLE documents",
+  "rows": [
+    {
+      "Table": "documents",
+      "Create Table": "CREATE TABLE `documents` ("
+    }
+  ],
+  "messages": [
+    "  `id` int(11) NOT NULL AUTO_INCREMENT,",
+    "  `caseId` int(11) NOT NULL,",
+    "  `categoryId` int(11) NOT NULL,",
+    "  `filename` varchar(255) NOT NULL,",
+    "  `originalPath` text NOT NULL,",
+    "  `batesLabeledPath` text DEFAULT NULL,",
+    "  `batesStart` varchar(64) DEFAULT NULL,",
+    "  `batesEnd` varchar(64) DEFAULT NULL,",
+    "  `pageCount` int(11) NOT NULL DEFAULT '1',",
+    "  `mimeType` varchar(128) DEFAULT NULL,",
+    "  `fileSize` int(11) DEFAULT NULL,",
+    "  `source` enum('email','manual_upload','drive_sync') NOT NULL,",
+    "  `gmailMessageId` varchar(128) DEFAULT NULL,",
+    "  `extractedText` text DEFAULT NULL,",
+    "  `processedBy` int(11) DEFAULT NULL,",
+    "  `processedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,",
+    "  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,",
+    "  `googleDriveOriginalId` varchar(128) DEFAULT NULL,",
+    "  `googleDriveBatesId` varchar(128) DEFAULT NULL,",
+    "  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */",
+    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin AUTO_INCREMENT=90001"
+  ],
+  "stdout": "Table\tCreate Table\ndocuments\tCREATE TABLE `documents` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `caseId` int(11) NOT NULL,\n  `categoryId` int(11) NOT NULL,\n  `filename` varchar(255) NOT NULL,\n  `originalPath` text NOT NULL,\n  `batesLabeledPath` text DEFAULT NULL,\n  `batesStart` varchar(64) DEFAULT NULL,\n  `batesEnd` varchar(64) DEFAULT NULL,\n  `pageCount` int(11) NOT NULL DEFAULT '1',\n  `mimeType` varchar(128) DEFAULT NULL,\n  `fileSize` int(11) DEFAULT NULL,\n  `source` enum('email','manual_upload','drive_sync') NOT NULL,\n  `gmailMessageId` varchar(128) DEFAULT NULL,\n  `extractedText` text DEFAULT NULL,\n  `processedBy` int(11) DEFAULT NULL,\n  `processedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  `googleDriveOriginalId` varchar(128) DEFAULT NULL,\n  `googleDriveBatesId` varchar(128) DEFAULT NULL,\n  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin AUTO_INCREMENT=90001\n",
+  "stderr": "",
+  "execution_time_ms": 53
+}

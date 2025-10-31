@@ -13,15 +13,19 @@ const router = Router();
 router.get("/files/pdf/:documentId", async (req, res) => {
   try {
     const documentId = parseInt(req.params.documentId);
+    console.log('[PDF Server] Request for document ID:', documentId);
     
     if (isNaN(documentId)) {
+      console.log('[PDF Server] Invalid document ID');
       return res.status(400).json({ error: "Invalid document ID" });
     }
 
     // Get document from database
     const document = await getDocumentById(documentId);
+    console.log('[PDF Server] Document from DB:', document ? 'Found' : 'Not found', document ? `(${document.originalFilename})` : '');
     
     if (!document) {
+      console.log('[PDF Server] Document not found in database');
       return res.status(404).json({ error: "Document not found" });
     }
 
@@ -57,6 +61,9 @@ router.get("/files/pdf/:documentId", async (req, res) => {
     }
 
     if (!filePath) {
+      console.log('[PDF Server] File not found at any path');
+      console.log('[PDF Server] Tried batesLabeledPath:', document.batesLabeledPath);
+      console.log('[PDF Server] Tried fallback path:', path.join(process.cwd(), "uploads", "bates", document.caseId.toString(), `${document.batesStart}_${document.originalFilename}`));
       return res.status(404).json({ 
         error: "File not found",
         details: "File does not exist at organized path or local uploads directory"
@@ -64,7 +71,9 @@ router.get("/files/pdf/:documentId", async (req, res) => {
     }
 
     // Read the file
+    console.log('[PDF Server] Reading file from:', filePath);
     const fileBuffer = await fs.readFile(filePath);
+    console.log('[PDF Server] File read successfully, size:', fileBuffer.length, 'bytes');
 
     // Set proper headers for PDF serving
     res.setHeader("Content-Type", "application/pdf");

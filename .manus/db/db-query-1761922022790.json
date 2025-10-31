@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, filename, batesStart FROM documents ORDER BY id LIMIT 5",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, filename, batesStart FROM documents ORDER BY id LIMIT 5",
+  "rows": [
+    {
+      "id": "30001",
+      "filename": "Sending Email - Weingarten Found No Merit.pdf",
+      "batesStart": "WICK-PLTF00003"
+    },
+    {
+      "id": "60001",
+      "filename": "test_medical_bill.pdf",
+      "batesStart": "WICK-PLTF00010"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tfilename\tbatesStart\n30001\tSending Email - Weingarten Found No Merit.pdf\tWICK-PLTF00003\n60001\ttest_medical_bill.pdf\tWICK-PLTF00010\n",
+  "stderr": "",
+  "execution_time_ms": 46
+}
