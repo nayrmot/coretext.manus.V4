@@ -217,6 +217,50 @@ export const appRouter = router({
         await deleteDocument(input.id);
         return { success: true };
       }),
+    
+    download: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('id' in val) || !('type' in val)) {
+          throw new Error('Invalid input: expected object with id and type');
+        }
+        return val as { id: number; type: 'original' | 'bates' };
+      })
+      .query(async ({ input }) => {
+        const { getDocumentById } = await import("./db");
+        const fs = await import('fs/promises');
+        const path = await import('path');
+        
+        const document = await getDocumentById(input.id);
+        if (!document) {
+          throw new Error('Document not found');
+        }
+        
+        // Determine which file path to use
+        const filePath = input.type === 'original' 
+          ? document.originalPath 
+          : document.batesLabeledPath;
+        
+        if (!filePath) {
+          throw new Error(`${input.type === 'original' ? 'Original' : 'Bates-labeled'} file path not found`);
+        }
+        
+        // Check if file exists
+        try {
+          await fs.access(filePath);
+        } catch (error) {
+          throw new Error('File not found on disk');
+        }
+        
+        // Read file and convert to base64
+        const fileBuffer = await fs.readFile(filePath);
+        const base64 = fileBuffer.toString('base64');
+        
+        return {
+          filename: path.basename(filePath),
+          mimeType: 'application/pdf',
+          data: base64,
+        };
+      }),
   }),
   
   categories: router({

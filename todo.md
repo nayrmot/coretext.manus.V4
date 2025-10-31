@@ -300,3 +300,15 @@
 - [x] Use shadcn/ui Tooltip component for consistent styling - DONE
 - [x] Added "Processing Failed" header and error details in tooltip
 - [x] Cursor changes to help cursor on hover
+
+
+## New Feature Requests (Current Session - File Download) - COMPLETED ✅
+- [x] Add download button for Bates-labeled files in documents table - DONE: Green download icon button
+- [x] Create backend download endpoint that serves files from organized folders - DONE: documents.download tRPC endpoint
+- [x] Handle both local Z: drive and Google Drive download modes - DONE: Reads from originalPath or batesLabeledPath
+- [x] Add proper MIME type headers for PDF downloads - DONE: application/pdf MIME type
+- [x] Show loading state during download - DONE: Toast notifications (downloading... → success/error)
+- [x] Add error handling for missing files - DONE: Try-catch with file existence check
+- [x] Added getDocumentById function to db.ts - DONE
+- [x] Download button triggers file download with proper filename - DONE
+- [ ] Add separate download button for original files (currently only Bates-labeled) - Future enhancement

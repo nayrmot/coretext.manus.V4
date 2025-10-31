@@ -297,6 +297,39 @@ export default function Documents() {
     }
   });
   
+  // Handle file download
+  const handleDownload = async (documentId: number, type: 'original' | 'bates') => {
+    try {
+      toast.info(`Downloading ${type === 'original' ? 'original' : 'Bates-labeled'} file...`);
+      
+      const result = await trpc.documents.download.query({ id: documentId, type });
+      
+      // Convert base64 to blob
+      const byteCharacters = atob(result.data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: result.mimeType });
+      
+      // Create download link
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = result.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      toast.success('File downloaded successfully');
+    } catch (error) {
+      console.error('Download error:', error);
+      toast.error(`Failed to download file: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  };
+  
   // Queue items are declared earlier in the component
   
   // Fetch queue items when case is selected
@@ -812,10 +845,15 @@ export default function Documents() {
                           )}
                           <TableCell>
                             <div className="flex items-center gap-1">
-                              <Button variant="ghost" size="sm">
+                              <Button variant="ghost" size="sm" title="Preview document">
                                 <Eye className="h-4 w-4" />
                               </Button>
-                              <Button variant="ghost" size="sm">
+                              <Button 
+                                variant="ghost" 
+                                size="sm"
+                                title="Download Bates-labeled file"
+                                onClick={() => handleDownload(item.document.id, 'bates')}
+                              >
                                 <Download className="h-4 w-4" />
                               </Button>
                               <Button 

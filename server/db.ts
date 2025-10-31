@@ -377,6 +377,22 @@ export async function setSetting(key: string, value: string, isEncrypted: boolea
 }
 
 /**
+ * Get a document by ID
+ */
+export async function getDocumentById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const results = await db
+    .select()
+    .from(documents)
+    .where(eq(documents.id, id))
+    .limit(1);
+  
+  return results.length > 0 ? results[0] : null;
+}
+
+/**
  * Delete a document by ID
  */
 export async function deleteDocument(id: number) {
