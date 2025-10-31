@@ -399,3 +399,11 @@
 - [x] Changed frontend to use direct URL instead of base64 data through tRPC
 - [x] Tested with both single-page and multi-page PDFs - working perfectly
 - [x] Solution works in both development and production environments
+
+
+## Bugs (Current Session - PDF Preview Still Blocked) - FIXED ✅
+- [x] Chrome still blocking PDF preview despite Express endpoint with proper headers
+- [x] Implemented blob URL approach: fetch PDF as blob, create object URL, use in iframe
+- [x] Tested with both single-page and multi-page PDFs - working perfectly
+- [x] Added loading state with spinner while fetching PDF
+- [x] Added proper cleanup to revoke object URLs and prevent memory leaks

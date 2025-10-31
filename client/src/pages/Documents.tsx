@@ -1402,14 +1402,59 @@ function PDFPreview({ documentId }: { documentId: number }) {
   const [numPages, setNumPages] = useState<number>(0);
   const [pageNumber, setPageNumber] = useState<number>(1);
   const [scale, setScale] = useState<number>(1.0);
-
-  // Use direct URL to PDF file served by Express endpoint
-  const pdfUrl = `/api/files/pdf/${documentId}`;
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  // Fetch PDF as blob and create object URL to bypass Chrome blocking
+  useEffect(() => {
+    let objectUrl: string | null = null;
+
+    async function loadPdfAsBlob() {
+      try {
+        setIsLoading(true);
+        setLoadError(null);
+        
+        const response = await fetch(`/api/files/pdf/${documentId}`);
+        if (!response.ok) {
+          throw new Error(`Failed to load PDF: ${response.statusText}`);
+        }
+        
+        const blob = await response.blob();
+        objectUrl = URL.createObjectURL(blob);
+        setBlobUrl(objectUrl);
+      } catch (error) {
+        console.error('Error loading PDF:', error);
+        setLoadError(error instanceof Error ? error.message : 'Failed to load PDF');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadPdfAsBlob();
+
+    // Cleanup: revoke object URL when component unmounts
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [documentId]);
 
   function onDocumentLoadSuccess({ numPages }: { numPages: number }) {
     setNumPages(numPages);
     setPageNumber(1);
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
+          <p className="text-muted-foreground">Loading PDF...</p>
+        </div>
+      </div>
+    );
   }
 
   if (loadError) {
@@ -1419,6 +1464,14 @@ function PDFPreview({ documentId }: { documentId: number }) {
           <AlertCircle className="h-8 w-8 text-destructive mx-auto mb-2" />
           <p className="text-destructive">{loadError}</p>
         </div>
+      </div>
+    );
+  }
+
+  if (!blobUrl) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p className="text-muted-foreground">No PDF available</p>
       </div>
     );
   }
@@ -1471,10 +1524,9 @@ function PDFPreview({ documentId }: { documentId: number }) {
       <div className="flex-1 overflow-auto bg-gray-100 flex items-center justify-center p-4">
         <div style={{ transform: `scale(${scale})`, transformOrigin: 'top center' }}>
           <iframe
-            src={pdfUrl}
+            src={blobUrl}
             className="w-full h-[600px] border-0"
             title="PDF Preview"
-            onError={() => setLoadError('Failed to load PDF file')}
           />
         </div>
       </div>
