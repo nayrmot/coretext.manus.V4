@@ -7,6 +7,7 @@ import { invokeLLM } from './_core/llm';
 import { getDb } from './db';
 import { processingQueue, documents, documentCategories } from '../drizzle/schema';
 import { eq } from 'drizzle-orm';
+import { getFileOrganizationService } from './fileOrganizationService';
 
 interface ProcessingResult {
   success: boolean;
@@ -345,6 +346,53 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
       await applyBatesLabel(queueItem.tempPath, batesLabeledPath, batesStart);
     }
 
+    // Organize files to Z: drive or Google Drive
+    let organizedOriginalPath: string | null = null;
+    let organizedBatesPath: string | null = null;
+    let googleDriveOriginalId: string | null = null;
+    let googleDriveBatesId: string | null = null;
+
+    try {
+      // Get case name for folder organization
+      const { cases } = await import('../drizzle/schema');
+      const caseRecords = await db
+        .select()
+        .from(cases)
+        .where(eq(cases.id, queueItem.caseId))
+        .limit(1);
+      
+      if (caseRecords.length > 0) {
+        const caseName = caseRecords[0].caseName;
+        
+        // Get file organization service
+        const fileOrgService = await getFileOrganizationService(db);
+        
+        // Organize files to storage (copies both original and Bates-labeled)
+        const orgResult = await fileOrgService.organizeFile({
+          originalFilePath: queueItem.tempPath,
+          batesLabeledFilePath: batesLabeledPath || queueItem.tempPath,
+          caseName: caseName,
+          category: matchedCategory.categoryName,
+          filename: queueItem.filename,
+          batesNumber: batesStart,
+          caseId: queueItem.caseId,
+        });
+        
+        organizedOriginalPath = orgResult.originalPath;
+        organizedBatesPath = orgResult.batesLabeledPath;
+        googleDriveOriginalId = orgResult.googleDriveOriginalId || null;
+        googleDriveBatesId = orgResult.googleDriveBatesId || null;
+        
+        console.log(`Files organized successfully:`);
+        console.log(`  Original: ${organizedOriginalPath}`);
+        console.log(`  Bates Labeled: ${organizedBatesPath}`);
+      }
+    } catch (error) {
+      console.error('File organization failed:', error);
+      // Don't fail the entire processing if file organization fails
+      // Just log the error and continue
+    }
+
     // Get file stats
     const stats = await fs.stat(queueItem.tempPath);
 
@@ -353,8 +401,8 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
       caseId: queueItem.caseId,
       categoryId: matchedCategory.id,
       filename: queueItem.filename,
-      originalPath: queueItem.tempPath,
-      batesLabeledPath: batesLabeledPath,
+      originalPath: organizedOriginalPath || queueItem.tempPath,
+      batesLabeledPath: organizedBatesPath || batesLabeledPath,
       batesStart: batesStart,
       batesEnd: batesEnd,
       pageCount: pageCount,
@@ -364,6 +412,8 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
       gmailMessageId: queueItem.gmailMessageId,
       extractedText,
       processedBy: null, // TODO: Get user ID from context
+      googleDriveOriginalId: googleDriveOriginalId,
+      googleDriveBatesId: googleDriveBatesId,
     });
 
     const documentId = Number((result as any).insertId || (result as any)[0]?.insertId);

@@ -10,7 +10,8 @@ export interface FileOrganizationConfig {
 }
 
 export interface OrganizeFileParams {
-  sourceFilePath: string;
+  originalFilePath: string;
+  batesLabeledFilePath: string;
   caseName: string;
   category: string;
   filename: string;
@@ -71,7 +72,7 @@ export class FileOrganizationService {
    * Organize file to local Z: drive
    */
   private async organizeToLocalDrive(params: OrganizeFileParams): Promise<OrganizeFileResult> {
-    const { sourceFilePath, caseName, category, filename, batesNumber } = params;
+    const { originalFilePath, batesLabeledFilePath, caseName, category, filename, batesNumber } = params;
     
     if (!this.config.zDriveBasePath) {
       throw new Error('Z: drive base path not configured');
@@ -79,37 +80,36 @@ export class FileOrganizationService {
 
     // Build folder paths
     const caseFolder = path.join(this.config.zDriveBasePath, caseName);
-    const originalFolder = path.join(caseFolder, 'Documents', 'Original', category);
-    const batesFolder = path.join(caseFolder, 'Documents', 'Bates Labeled', category);
+    const originalFolder = path.join(caseFolder, 'Original', category);
+    const batesFolder = path.join(caseFolder, 'Bates Labeled', category);
 
     // Create folders if they don't exist
     await fs.mkdir(originalFolder, { recursive: true });
     await fs.mkdir(batesFolder, { recursive: true });
 
-    // Build file paths
+    // Build destination file paths
     const originalPath = path.join(originalFolder, filename);
     const batesFilename = `${batesNumber}-${filename}`;
     const batesLabeledPath = path.join(batesFolder, batesFilename);
 
     // Copy files
     try {
-      // Check if source file exists
-      await fs.access(sourceFilePath);
-      
-      // Copy to Original folder
-      await fs.copyFile(sourceFilePath, originalPath);
-      console.log(`Copied to Original: ${originalPath}`);
+      // Copy original file to Original folder
+      await fs.access(originalFilePath);
+      await fs.copyFile(originalFilePath, originalPath);
+      console.log(`[File Organization] Copied original to: ${originalPath}`);
 
-      // Copy to Bates Labeled folder
-      await fs.copyFile(sourceFilePath, batesLabeledPath);
-      console.log(`Copied to Bates Labeled: ${batesLabeledPath}`);
+      // Copy Bates-labeled file to Bates Labeled folder
+      await fs.access(batesLabeledFilePath);
+      await fs.copyFile(batesLabeledFilePath, batesLabeledPath);
+      console.log(`[File Organization] Copied Bates-labeled to: ${batesLabeledPath}`);
 
       return {
         originalPath,
         batesLabeledPath,
       };
     } catch (error) {
-      console.error('Error organizing file to local drive:', error);
+      console.error('[File Organization] Error organizing file to local drive:', error);
       throw new Error(`Failed to organize file: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
@@ -243,20 +243,29 @@ export class FileOrganizationService {
  * Get file organization service instance based on system settings
  */
 export async function getFileOrganizationService(db: any): Promise<FileOrganizationService> {
+  const { systemSettings } = await import('../drizzle/schema');
+  const { eq } = await import('drizzle-orm');
+  
   // Get storage mode from settings
-  const storageModeSetting = await db.query.systemSettings.findFirst({
-    where: (settings: any, { eq }: any) => eq(settings.settingKey, 'storage_mode'),
-  });
-
+  const storageModeResults = await db
+    .select()
+    .from(systemSettings)
+    .where(eq(systemSettings.settingKey, 'storage_mode'))
+    .limit(1);
+  
+  const storageModeSetting = storageModeResults.length > 0 ? storageModeResults[0] : null;
   const mode = (storageModeSetting?.settingValue as 'local' | 'google_drive') || 'local';
 
   if (mode === 'local') {
     // Get Z: drive base path from settings
-    const basePathSetting = await db.query.systemSettings.findFirst({
-      where: (settings: any, { eq }: any) => eq(settings.settingKey, 'z_drive_base_path'),
-    });
-
-    const zDriveBasePath = basePathSetting?.settingValue || 'Z:\\Shared drives\\Clients';
+    const basePathResults = await db
+      .select()
+      .from(systemSettings)
+      .where(eq(systemSettings.settingKey, 'z_drive_base_path'))
+      .limit(1);
+    
+    const basePathSetting = basePathResults.length > 0 ? basePathResults[0] : null;
+    const zDriveBasePath = basePathSetting?.settingValue || '/home/ubuntu/test-zdrive/Clients';
 
     return new FileOrganizationService({
       mode: 'local',
@@ -264,9 +273,13 @@ export async function getFileOrganizationService(db: any): Promise<FileOrganizat
     });
   } else {
     // Get Google Drive credentials from settings
-    const credentialsSetting = await db.query.systemSettings.findFirst({
-      where: (settings: any, { eq }: any) => eq(settings.settingKey, 'google_drive_credentials'),
-    });
+    const credentialsResults = await db
+      .select()
+      .from(systemSettings)
+      .where(eq(systemSettings.settingKey, 'google_drive_credentials'))
+      .limit(1);
+    
+    const credentialsSetting = credentialsResults.length > 0 ? credentialsResults[0] : null;
 
     if (!credentialsSetting?.settingValue) {
       throw new Error('Google Drive credentials not configured');

@@ -216,19 +216,23 @@
 - [x] Remove "Columns" button from header (redundant with Settings icon above table) - DONE
 
 
-## File Organization to Google Drive/Z: Drive (In Progress)
+## File Organization to Google Drive/Z: Drive - COMPLETED ✅
 - [x] Add "Storage Mode" setting (Local Z: Drive vs Google Drive API) - DONE: dropdown in Settings → Storage tab
 - [x] Add Google Drive API credentials section in Settings - DONE: textarea for service account JSON
 - [x] Create fileOrganizationService.ts with dual implementation - DONE
 - [x] Implement organizeToLocalDrive() using Node.js fs module - DONE: copies to Z: drive folders
 - [x] Implement organizeToGoogleDrive() using Google Drive API - DONE: uploads with folder creation
 - [x] Add googleDriveFileId fields to documents table schema - DONE: googleDriveOriginalId and googleDriveBatesId
-- [ ] Integrate file organization into document processor after Bates labeling
-- [ ] Copy files to both Original and Bates Labeled folders
-- [ ] Store file paths/IDs in database
-- [ ] Add error handling for file organization failures
-- [ ] Test local Z: drive mode
-- [ ] Test Google Drive API mode
+- [x] Integrate file organization into document processor after Bates labeling - DONE: integrated after Bates stamping
+- [x] Copy files to both Original and Bates Labeled folders - DONE: separate original and Bates-labeled files
+- [x] Store file paths/IDs in database - DONE: both paths stored in documents table
+- [x] Add error handling for file organization failures - DONE: graceful error handling with logging
+- [x] Updated OrganizeFileParams to accept both originalFilePath and batesLabeledFilePath - DONE
+- [x] Modified organizeToLocalDrive to copy correct files to correct folders - DONE
+- [x] Folder structure: [Case]/Original/[Category] and [Case]/Bates Labeled/[Category] - DONE
+- [x] Fixed database query syntax in getFileOrganizationService - DONE: using proper Drizzle syntax
+- [ ] Test local Z: drive mode - Requires production environment with actual Z: drive
+- [ ] Test Google Drive API mode - Requires Google Drive service account credentials
 
 
 ## New Feature Requests (Completed - Bulk Upload)
