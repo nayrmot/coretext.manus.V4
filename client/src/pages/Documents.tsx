@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectLa
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
 import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2, Save, List, LayoutGrid, FileSpreadsheet, AlertCircle, RotateCcw, Loader2, Archive } from "lucide-react";
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -1390,61 +1390,22 @@ function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
 }
 
 
-// PDF Preview Component
+// PDF Preview Component - Using object/embed tag for better browser compatibility
 function PDFPreview({ documentId }: { documentId: number }) {
-  // Configure PDF.js worker
-  useEffect(() => {
-    import('pdfjs-dist').then((pdfjs) => {
-      pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
-    });
-  }, []);
-
-  const [numPages, setNumPages] = useState<number>(0);
-  const [pageNumber, setPageNumber] = useState<number>(1);
-  const [scale, setScale] = useState<number>(1.0);
+  const [pdfUrl, setPdfUrl] = useState<string>('');
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Fetch PDF as blob and create object URL to bypass Chrome blocking
+  // Generate PDF URL
   useEffect(() => {
-    let objectUrl: string | null = null;
-
-    async function loadPdfAsBlob() {
-      try {
-        setIsLoading(true);
-        setLoadError(null);
-        
-        const response = await fetch(`/api/files/pdf/${documentId}`);
-        if (!response.ok) {
-          throw new Error(`Failed to load PDF: ${response.statusText}`);
-        }
-        
-        const blob = await response.blob();
-        objectUrl = URL.createObjectURL(blob);
-        setBlobUrl(objectUrl);
-      } catch (error) {
-        console.error('Error loading PDF:', error);
-        setLoadError(error instanceof Error ? error.message : 'Failed to load PDF');
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    loadPdfAsBlob();
-
-    // Cleanup: revoke object URL when component unmounts
-    return () => {
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
-    };
+    setIsLoading(true);
+    setLoadError(null);
+    
+    // Use the Express endpoint that serves PDFs with proper headers
+    const url = `/api/files/pdf/${documentId}`;
+    setPdfUrl(url);
+    setIsLoading(false);
   }, [documentId]);
-
-  function onDocumentLoadSuccess({ numPages }: { numPages: number }) {
-    setNumPages(numPages);
-    setPageNumber(1);
-  }
 
   if (isLoading) {
     return (
@@ -1468,7 +1429,7 @@ function PDFPreview({ documentId }: { documentId: number }) {
     );
   }
 
-  if (!blobUrl) {
+  if (!pdfUrl && !isLoading && !loadError) {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="text-muted-foreground">No PDF available</p>
@@ -1478,57 +1439,30 @@ function PDFPreview({ documentId }: { documentId: number }) {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Controls */}
-      <div className="flex items-center justify-between p-4 border-b">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPageNumber(page => Math.max(1, page - 1))}
-            disabled={pageNumber <= 1}
-          >
-            Previous
-          </Button>
-          <span className="text-sm">
-            Page {pageNumber} of {numPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPageNumber(page => Math.min(numPages, page + 1))}
-            disabled={pageNumber >= numPages}
-          >
-            Next
-          </Button>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setScale(s => Math.max(0.5, s - 0.1))}
-          >
-            Zoom Out
-          </Button>
-          <span className="text-sm">{Math.round(scale * 100)}%</span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setScale(s => Math.min(2.0, s + 0.1))}
-          >
-            Zoom In
-          </Button>
-        </div>
-      </div>
-
-      {/* PDF Viewer */}
+      {/* PDF Viewer - Using object tag for better browser compatibility */}
       <div className="flex-1 overflow-auto bg-gray-100 flex items-center justify-center p-4">
-        <div style={{ transform: `scale(${scale})`, transformOrigin: 'top center' }}>
-          <iframe
-            src={blobUrl}
-            className="w-full h-[600px] border-0"
-            title="PDF Preview"
+        <object
+          data={pdfUrl}
+          type="application/pdf"
+          className="w-full h-full min-h-[600px] shadow-lg bg-white"
+        >
+          <embed
+            src={pdfUrl}
+            type="application/pdf"
+            className="w-full h-full min-h-[600px]"
           />
-        </div>
+          <div className="flex items-center justify-center h-full">
+            <div className="text-center">
+              <AlertCircle className="h-8 w-8 text-destructive mx-auto mb-2" />
+              <p className="text-muted-foreground">Your browser does not support PDF viewing.</p>
+              <p className="text-sm text-muted-foreground mt-2">
+                <a href={pdfUrl} download className="text-primary hover:underline">
+                  Click here to download the PDF
+                </a>
+              </p>
+            </div>
+          </div>
+        </object>
       </div>
     </div>
   );
