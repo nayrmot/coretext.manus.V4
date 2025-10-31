@@ -9,6 +9,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import uploadRouter from "../uploadRouter";
 import processingRouter from "../processingRouter";
+import fileServerRouter from "../fileServerRouter";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -41,6 +42,8 @@ async function startServer() {
   app.use("/api", uploadRouter);
   // Document processing routes
   app.use("/api", processingRouter);
+  // File serving routes
+  app.use("/api", fileServerRouter);
   // tRPC API
   app.use(
     "/api/trpc",

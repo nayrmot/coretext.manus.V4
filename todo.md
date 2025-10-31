@@ -382,3 +382,20 @@
 - [x] Download endpoint now tries organized path first, then falls back to local uploads/bates/ - IMPLEMENTED
 - [x] PDF preview now successfully loads and displays Bates-labeled documents - TESTED AND VERIFIED
 - [x] Fallback logic: Check batesLabeledPath → if not found, try uploads/bates/[caseId]/[batesStart]_[filename] - WORKING
+
+
+## Bugs (Current Session - PDF Preview Chrome Blocking CORS Issue)
+- [ ] Fix PDF preview Chrome blocking by creating proper file serving endpoint with CORS headers
+- [ ] Issue: tRPC endpoint returns binary data but react-pdf expects direct URL
+- [ ] Solution: Create Express endpoint that serves PDFs with proper headers
+- [ ] Add CORS configuration to allow PDF loading from same origin
+- [ ] Test in both development and production environments
+
+
+## Bugs (Current Session - PDF Preview Chrome Blocking) - FIXED ✅
+- [x] Chrome blocking PDF preview with "Failed to load PDF document" error
+- [x] Created dedicated Express endpoint `/api/files/pdf/:documentId` to serve PDFs
+- [x] Added proper Content-Type, CORS, and Cache-Control headers
+- [x] Changed frontend to use direct URL instead of base64 data through tRPC
+- [x] Tested with both single-page and multi-page PDFs - working perfectly
+- [x] Solution works in both development and production environments
