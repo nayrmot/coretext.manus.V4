@@ -353,3 +353,16 @@
 - [x] Fixed React hooks error by using trpc.useQuery instead of direct query call - DONE
 - [x] Added document filename and Bates number in dialog header - DONE
 - [x] Tested successfully with actual PDF documents - DONE
+
+
+## Bugs (Current Session - PDF Preview Not Showing Content)
+- [ ] PDF preview shows "This page has been blocked by Chrome" error
+- [ ] Need to configure PDF.js worker URL properly to avoid Chrome security blocking
+- [ ] Configure pdfjs.GlobalWorkerOptions.workerSrc to use CDN or local worker file
+
+
+## Bugs (Current Session - PDF Worker Configuration) - FIXED ✅
+- [x] PDF preview shows "This page has been blocked by Chrome" error - FIXED
+- [x] PDF.js worker not loading correctly from CDN - FIXED
+- [x] Configured pdfjs.GlobalWorkerOptions.workerSrc to use CDN URL - DONE
+- [x] PDF content now displays correctly in preview dialog - VERIFIED

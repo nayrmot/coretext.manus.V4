@@ -1392,6 +1392,13 @@ function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
 
 // PDF Preview Component
 function PDFPreview({ documentId }: { documentId: number }) {
+  // Configure PDF.js worker
+  useEffect(() => {
+    import('pdfjs-dist').then((pdfjs) => {
+      pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+    });
+  }, []);
+
   const [numPages, setNumPages] = useState<number>(0);
   const [pageNumber, setPageNumber] = useState<number>(1);
   const [scale, setScale] = useState<number>(1.0);
