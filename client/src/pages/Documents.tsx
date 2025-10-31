@@ -12,6 +12,7 @@ import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Sett
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 // Helper function to export table data as CSV
 function exportToCSV(data: any[], queueItems: any[], filename: string, selectedCaseData: any) {
@@ -560,7 +561,15 @@ export default function Documents() {
                             <TableCell className="font-medium">
                               <div className="flex items-center gap-2">
                                 {isFailed ? (
-                                  <AlertCircle className="h-4 w-4 text-red-600" />
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <AlertCircle className="h-4 w-4 text-red-600 cursor-help" />
+                                    </TooltipTrigger>
+                                    <TooltipContent side="right" className="max-w-sm">
+                                      <p className="font-semibold text-red-600 mb-1">Processing Failed</p>
+                                      <p className="text-sm">{queueItem.errorMessage || 'Unknown error occurred'}</p>
+                                    </TooltipContent>
+                                  </Tooltip>
                                 ) : (
                                   <FileText className="h-4 w-4 text-yellow-600" />
                                 )}

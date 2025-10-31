@@ -289,3 +289,10 @@
 - [x] Add "Delete" button to remove failed items from queue - DONE: Delete button with Trash2 icon
 - [x] Ensure failed items persist in queue (not auto-deleted) - DONE: Filter includes 'failed' status
 - [x] Backend DELETE endpoint added - DONE: DELETE /api/processing/queue/:id
+
+
+## New Feature Requests (Current Session - Error Tooltip Enhancement) - COMPLETED
+- [x] Add tooltip to error icon showing detailed error message on hover - DONE
+- [x] Use shadcn/ui Tooltip component for consistent styling - DONE
+- [x] Added "Processing Failed" header and error details in tooltip
+- [x] Cursor changes to help cursor on hover
