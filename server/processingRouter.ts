@@ -118,4 +118,35 @@ router.get('/processing/queue/:caseId', async (req, res) => {
   }
 });
 
+/**
+ * DELETE /api/processing/queue/:id
+ * Delete a queue item (for failed items)
+ */
+router.delete('/processing/queue/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const queueItemId = parseInt(id);
+    
+    if (isNaN(queueItemId)) {
+      return res.status(400).json({ error: 'Invalid queue item ID' });
+    }
+    
+    const db = await getDb();
+    if (!db) {
+      return res.status(500).json({ error: 'Database not available' });
+    }
+    
+    await db
+      .delete(processingQueue)
+      .where(eq(processingQueue.id, queueItemId));
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting queue item:', error);
+    res.status(500).json({
+      error: error instanceof Error ? error.message : 'Failed to delete queue item',
+    });
+  }
+});
+
 export default router;

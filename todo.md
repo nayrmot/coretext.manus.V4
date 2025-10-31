@@ -279,3 +279,13 @@
 - [x] Add spinner/loading icon when document is being processed - DONE: Loader2 icon with spin animation
 - [x] Add visual feedback in table row during processing - DONE: Blue background with pulse animation and left border
 - [x] Show processing state clearly to prevent confusion - DONE: Distinct visual states for pending/processing/processed
+
+
+## New Feature Requests (Current Session - Error State for Failed Processing) - COMPLETED
+- [x] Add red background for failed queue items - DONE: Red background with red left border
+- [x] Show error icon (AlertCircle) for failed documents - DONE: Red AlertCircle icon replaces file icon
+- [x] Display error message in the table - DONE: Error message shown below filename in red text
+- [x] Add "Retry" button to attempt processing again - DONE: Retry button with RotateCcw icon
+- [x] Add "Delete" button to remove failed items from queue - DONE: Delete button with Trash2 icon
+- [x] Ensure failed items persist in queue (not auto-deleted) - DONE: Filter includes 'failed' status
+- [x] Backend DELETE endpoint added - DONE: DELETE /api/processing/queue/:id

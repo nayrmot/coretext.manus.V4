@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectLabel, SelectSeparator, SelectGroup } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2, Save, List, LayoutGrid, FileSpreadsheet } from "lucide-react";
+import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2, Save, List, LayoutGrid, FileSpreadsheet, AlertCircle, RotateCcw } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -304,8 +304,8 @@ export default function Documents() {
       fetch(`/api/processing/queue/${selectedCase}`)
         .then(res => res.json())
         .then(data => {
-          // Only show pending queue items (not completed/failed)
-          const pendingItems = (data.items || []).filter((item: any) => item.status === 'pending');
+          // Show pending and failed queue items (not completed)
+          const pendingItems = (data.items || []).filter((item: any) => item.status === 'pending' || item.status === 'failed');
           setQueueItems(pendingItems);
         })
         .catch(err => console.error('Failed to fetch queue:', err));
@@ -544,11 +544,14 @@ export default function Documents() {
                       {/* Show processing queue items first */}
                       {queueItems.map((queueItem) => {
                         const isProcessing = processingItems.has(queueItem.id);
+                        const isFailed = queueItem.status === 'failed';
                         return (
                           <TableRow 
                             key={`queue-${queueItem.id}`} 
                             className={`hover:bg-accent/50 transition-colors ${
-                              isProcessing 
+                              isFailed
+                                ? 'bg-red-50 border-l-4 border-l-red-500'
+                                : isProcessing 
                                 ? 'bg-blue-50 border-l-4 border-l-blue-500 animate-pulse' 
                                 : 'bg-yellow-50'
                             }`}
@@ -556,8 +559,17 @@ export default function Documents() {
                           {visibleColumns.fileName && (
                             <TableCell className="font-medium">
                               <div className="flex items-center gap-2">
-                                <FileText className="h-4 w-4 text-yellow-600" />
-                                {queueItem.filename}
+                                {isFailed ? (
+                                  <AlertCircle className="h-4 w-4 text-red-600" />
+                                ) : (
+                                  <FileText className="h-4 w-4 text-yellow-600" />
+                                )}
+                                <div className="flex flex-col">
+                                  <span>{queueItem.filename}</span>
+                                  {isFailed && queueItem.errorMessage && (
+                                    <span className="text-xs text-red-600 mt-1">{queueItem.errorMessage}</span>
+                                  )}
+                                </div>
                               </div>
                             </TableCell>
                           )}
@@ -601,58 +613,128 @@ export default function Documents() {
                             </TableCell>
                           )}
                           <TableCell>
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              disabled={isProcessing}
-                              onClick={async () => {
-                                try {
-                                  // Mark as processing
-                                  setProcessingItems(prev => new Set(prev).add(queueItem.id));
-                                  toast.info('Processing document...');
-                                  const response = await fetch(`/api/processing/process/${queueItem.id}`, {
-                                    method: 'POST'
-                                  });
-                                  const result = await response.json();
-                                  if (result.success) {
-                                    toast.success('Document processed successfully!');
-                                    refetch();
-                                    // Refresh queue items (only pending)
-                                    const queueRes = await fetch(`/api/processing/queue/${selectedCase}`);
-                                    const queueData = await queueRes.json();
-                                    const pendingItems = (queueData.items || []).filter((item: any) => item.status === 'pending');
-                                    setQueueItems(pendingItems);
-                                    // Remove from processing set
-                                    setProcessingItems(prev => {
-                                      const next = new Set(prev);
-                                      next.delete(queueItem.id);
-                                      return next;
+                            {isFailed ? (
+                              <div className="flex gap-2">
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  disabled={isProcessing}
+                                  onClick={async () => {
+                                    try {
+                                      setProcessingItems(prev => new Set(prev).add(queueItem.id));
+                                      toast.info('Retrying document processing...');
+                                      const response = await fetch(`/api/processing/process/${queueItem.id}`, {
+                                        method: 'POST'
+                                      });
+                                      const result = await response.json();
+                                      if (result.success) {
+                                        toast.success('Document processed successfully!');
+                                        refetch();
+                                        const queueRes = await fetch(`/api/processing/queue/${selectedCase}`);
+                                        const queueData = await queueRes.json();
+                                        const pendingItems = (queueData.items || []).filter((item: any) => item.status === 'pending' || item.status === 'failed');
+                                        setQueueItems(pendingItems);
+                                        setProcessingItems(prev => {
+                                          const next = new Set(prev);
+                                          next.delete(queueItem.id);
+                                          return next;
+                                        });
+                                      } else {
+                                        toast.error(result.error || 'Processing failed');
+                                        setProcessingItems(prev => {
+                                          const next = new Set(prev);
+                                          next.delete(queueItem.id);
+                                          return next;
+                                        });
+                                      }
+                                    } catch (error) {
+                                      toast.error('Failed to process document');
+                                      setProcessingItems(prev => {
+                                        const next = new Set(prev);
+                                        next.delete(queueItem.id);
+                                        return next;
+                                      });
+                                    }
+                                  }}
+                                >
+                                  <RotateCcw className="mr-2 h-4 w-4" />
+                                  Retry
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                  onClick={async () => {
+                                    try {
+                                      const response = await fetch(`/api/processing/queue/${queueItem.id}`, {
+                                        method: 'DELETE'
+                                      });
+                                      if (response.ok) {
+                                        toast.success('Failed item removed from queue');
+                                        const queueRes = await fetch(`/api/processing/queue/${selectedCase}`);
+                                        const queueData = await queueRes.json();
+                                        const pendingItems = (queueData.items || []).filter((item: any) => item.status === 'pending' || item.status === 'failed');
+                                        setQueueItems(pendingItems);
+                                      } else {
+                                        toast.error('Failed to remove item');
+                                      }
+                                    } catch (error) {
+                                      toast.error('Failed to remove item');
+                                    }
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button 
+                                variant="ghost" 
+                                size="sm"
+                                disabled={isProcessing}
+                                onClick={async () => {
+                                  try {
+                                    setProcessingItems(prev => new Set(prev).add(queueItem.id));
+                                    toast.info('Processing document...');
+                                    const response = await fetch(`/api/processing/process/${queueItem.id}`, {
+                                      method: 'POST'
                                     });
-                                  } else {
-                                    toast.error(result.error || 'Processing failed');
-                                    // Remove from processing set on error
+                                    const result = await response.json();
+                                    if (result.success) {
+                                      toast.success('Document processed successfully!');
+                                      refetch();
+                                      const queueRes = await fetch(`/api/processing/queue/${selectedCase}`);
+                                      const queueData = await queueRes.json();
+                                      const pendingItems = (queueData.items || []).filter((item: any) => item.status === 'pending' || item.status === 'failed');
+                                      setQueueItems(pendingItems);
+                                      setProcessingItems(prev => {
+                                        const next = new Set(prev);
+                                        next.delete(queueItem.id);
+                                        return next;
+                                      });
+                                    } else {
+                                      toast.error(result.error || 'Processing failed');
+                                      setProcessingItems(prev => {
+                                        const next = new Set(prev);
+                                        next.delete(queueItem.id);
+                                        return next;
+                                      });
+                                    }
+                                  } catch (error) {
+                                    toast.error('Failed to process document');
                                     setProcessingItems(prev => {
                                       const next = new Set(prev);
                                       next.delete(queueItem.id);
                                       return next;
                                     });
                                   }
-                                } catch (error) {
-                                  toast.error('Failed to process document');
-                                  // Remove from processing set on error
-                                  setProcessingItems(prev => {
-                                    const next = new Set(prev);
-                                    next.delete(queueItem.id);
-                                    return next;
-                                  });
-                                }
-                              }}
-                            >
-                              {isProcessing && (
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              )}
-                              {isProcessing ? 'Processing...' : 'Process Now'}
-                            </Button>
+                                }}
+                              >
+                                {isProcessing && (
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                )}
+                                {isProcessing ? 'Processing...' : 'Process Now'}
+                              </Button>
+                            )}
                           </TableCell>
                           </TableRow>
                         );
