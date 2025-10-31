@@ -439,3 +439,16 @@
 - [x] Fixed by opening PDF in new browser tab instead of embedding in dialog
 - [x] Uses Chrome's native PDF viewer with full features (zoom, print, download)
 - [x] Better UX than embedded viewer - gives full browser window
+
+
+## New Feature Requests (Current Session - User Management Interface) - COMPLETED ✅
+- [x] Create user management page with table showing all users
+- [x] Display user information: name, email, role, login method, last signed in
+- [ ] Add "Add User" button to invite new users (future enhancement)
+- [x] Add edit functionality to change user roles (admin/user)
+- [x] Add delete functionality to remove users
+- [x] Implement role-based access control (only admins can access)
+- [x] Add backend API endpoints for user CRUD operations
+- [x] Add confirmation dialogs for destructive actions
+- [x] Prevent users from deleting themselves or changing their own role
+- [x] Prevent deleting or changing owner account role

@@ -398,6 +398,69 @@ export const appRouter = router({
         });
       }),
   }),
+  
+  users: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      // Only admins can list users
+      if (ctx.user.role !== 'admin') {
+        throw new Error('Unauthorized: Admin access required');
+      }
+      const { getAllUsers } = await import("./db");
+      return await getAllUsers();
+    }),
+    
+    updateRole: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('id' in val) || !('role' in val)) {
+          throw new Error('Invalid input: expected object with id and role');
+        }
+        return val as { id: number; role: 'admin' | 'user' };
+      })
+      .mutation(async ({ ctx, input }) => {
+        // Only admins can update roles
+        if (ctx.user.role !== 'admin') {
+          throw new Error('Unauthorized: Admin access required');
+        }
+        // Prevent changing owner's role
+        const { ENV } = await import('./_core/env');
+        const { getUserById } = await import("./db");
+        const targetUser = await getUserById(input.id);
+        if (targetUser?.openId === ENV.ownerOpenId) {
+          throw new Error('Cannot change owner role');
+        }
+        const { updateUserRole } = await import("./db");
+        await updateUserRole(input.id, input.role);
+        return { success: true };
+      }),
+    
+    delete: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('id' in val)) {
+          throw new Error('Invalid input: expected object with id');
+        }
+        return val as { id: number };
+      })
+      .mutation(async ({ ctx, input }) => {
+        // Only admins can delete users
+        if (ctx.user.role !== 'admin') {
+          throw new Error('Unauthorized: Admin access required');
+        }
+        // Prevent deleting self
+        if (input.id === ctx.user.id) {
+          throw new Error('Cannot delete your own account');
+        }
+        // Prevent deleting owner
+        const { ENV } = await import('./_core/env');
+        const { getUserById } = await import("./db");
+        const targetUser = await getUserById(input.id);
+        if (targetUser?.openId === ENV.ownerOpenId) {
+          throw new Error('Cannot delete owner account');
+        }
+        const { deleteUser } = await import("./db");
+        await deleteUser(input.id);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
