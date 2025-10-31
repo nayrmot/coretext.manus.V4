@@ -366,3 +366,19 @@
 - [x] PDF.js worker not loading correctly from CDN - FIXED
 - [x] Configured pdfjs.GlobalWorkerOptions.workerSrc to use CDN URL - DONE
 - [x] PDF content now displays correctly in preview dialog - VERIFIED
+
+
+## Bugs (Current Session - PDF Preview Still Blocking)
+- [ ] PDF preview still shows Chrome blocking error even after worker configuration
+- [ ] Issue: Backend trying to load PDF from local file system path that doesn't exist
+- [ ] Files are stored in S3, not on local disk
+- [ ] Need to update preview to load from S3 URL instead of file system path
+- [ ] Check documents table for batesLabeledUrl or similar S3 URL field
+
+
+## Bugs (Current Session - PDF Preview Loading from Disk) - FIXED ✅
+- [x] PDF preview showing blank/blocked content - FIXED
+- [x] Files don't exist at organized Z: drive paths yet - HANDLED
+- [x] Download endpoint now tries organized path first, then falls back to local uploads/bates/ - IMPLEMENTED
+- [x] PDF preview now successfully loads and displays Bates-labeled documents - TESTED AND VERIFIED
+- [x] Fallback logic: Check batesLabeledPath → if not found, try uploads/bates/[caseId]/[batesStart]_[filename] - WORKING

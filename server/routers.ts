@@ -236,7 +236,7 @@ export const appRouter = router({
         }
         
         // Determine which file path to use
-        const filePath = input.type === 'original' 
+        let filePath = input.type === 'original' 
           ? document.originalPath 
           : document.batesLabeledPath;
         
@@ -244,11 +244,28 @@ export const appRouter = router({
           throw new Error(`${input.type === 'original' ? 'Original' : 'Bates-labeled'} file path not found`);
         }
         
-        // Check if file exists
+        // Check if file exists, if not try local Bates path
         try {
           await fs.access(filePath);
         } catch (error) {
-          throw new Error('File not found on disk');
+          // If Bates-labeled file not found at organized path, try local uploads/bates/ directory
+          if (input.type === 'bates' && document.batesStart) {
+            const localBatesPath = path.join(
+              process.cwd(), 
+              'uploads', 
+              'bates', 
+              document.caseId.toString(),
+              `${document.batesStart}_${document.filename}`
+            );
+            try {
+              await fs.access(localBatesPath);
+              filePath = localBatesPath;
+            } catch {
+              throw new Error('File not found on disk (tried both organized and local paths)');
+            }
+          } else {
+            throw new Error('File not found on disk');
+          }
         }
         
         // Read file and convert to base64
