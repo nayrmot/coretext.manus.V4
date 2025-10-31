@@ -261,6 +261,84 @@ export const appRouter = router({
           data: base64,
         };
       }),
+    
+    downloadBulk: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('ids' in val) || !('type' in val)) {
+          throw new Error('Invalid input: expected object with ids array and type');
+        }
+        return val as { ids: number[]; type: 'original' | 'bates' | 'both' };
+      })
+      .query(async ({ input }) => {
+        const { getDocumentById } = await import("./db");
+        const fs = await import('fs/promises');
+        const path = await import('path');
+        const archiver = await import('archiver');
+        const { Readable } = await import('stream');
+        
+        // Create a buffer to store the ZIP
+        const chunks: Buffer[] = [];
+        
+        // Create ZIP archive
+        const archive = archiver.default('zip', {
+          zlib: { level: 9 } // Maximum compression
+        });
+        
+        // Collect data chunks
+        archive.on('data', (chunk: Buffer) => {
+          chunks.push(chunk);
+        });
+        
+        // Wait for archive to finish
+        const archivePromise = new Promise<Buffer>((resolve, reject) => {
+          archive.on('end', () => {
+            resolve(Buffer.concat(chunks));
+          });
+          archive.on('error', reject);
+        });
+        
+        // Add files to archive
+        for (const id of input.ids) {
+          const document = await getDocumentById(id);
+          if (!document) continue;
+          
+          // Add original file if requested
+          if ((input.type === 'original' || input.type === 'both') && document.originalPath) {
+            try {
+              await fs.access(document.originalPath);
+              const fileBuffer = await fs.readFile(document.originalPath);
+              const filename = path.basename(document.originalPath);
+              archive.append(fileBuffer, { name: `Original/${filename}` });
+            } catch (error) {
+              console.error(`Failed to add original file ${document.originalPath}:`, error);
+            }
+          }
+          
+          // Add Bates-labeled file if requested
+          if ((input.type === 'bates' || input.type === 'both') && document.batesLabeledPath) {
+            try {
+              await fs.access(document.batesLabeledPath);
+              const fileBuffer = await fs.readFile(document.batesLabeledPath);
+              const filename = path.basename(document.batesLabeledPath);
+              archive.append(fileBuffer, { name: `Bates_Labeled/${filename}` });
+            } catch (error) {
+              console.error(`Failed to add Bates file ${document.batesLabeledPath}:`, error);
+            }
+          }
+        }
+        
+        // Finalize the archive
+        await archive.finalize();
+        
+        // Wait for archive to complete
+        const zipBuffer = await archivePromise;
+        
+        return {
+          filename: `documents_${new Date().toISOString().split('T')[0]}.zip`,
+          mimeType: 'application/zip',
+          data: zipBuffer.toString('base64'),
+        };
+      }),
   }),
   
   categories: router({

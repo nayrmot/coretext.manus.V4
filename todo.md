@@ -312,3 +312,18 @@
 - [x] Added getDocumentById function to db.ts - DONE
 - [x] Download button triggers file download with proper filename - DONE
 - [ ] Add separate download button for original files (currently only Bates-labeled) - Future enhancement
+
+
+## New Feature Requests (Current Session - Bulk Download as ZIP) - COMPLETED ✅
+- [x] Add checkbox column to documents table for multi-selection - DONE: Checkbox in header and each row
+- [x] Add "Select All" checkbox in table header - DONE: Toggles all documents selection
+- [x] Show bulk actions toolbar when items are selected - DONE: Appears above table when selection > 0
+- [x] Display selected count in toolbar - DONE: Shows "X document(s) selected" badge
+- [x] Add "Download as ZIP" button in bulk actions toolbar - DONE: Blue button with Archive icon
+- [x] Create backend endpoint to generate ZIP archives from multiple files - DONE: documents.downloadBulk tRPC endpoint
+- [x] Include both original and Bates-labeled files in ZIP with proper folder structure - DONE: Separate Original/ and Bates_Labeled/ folders
+- [x] Add progress indicator for ZIP creation and download - DONE: Toast notifications (creating... → success/error)
+- [x] Handle large file sets gracefully - DONE: Archiver streams with compression level 9
+- [x] Clear selection after successful download - DONE: Resets selectedDocuments and selectAll
+- [x] Installed archiver package for ZIP creation - DONE: archiver@7.0.1 + @types/archiver@7.0.0
+- [x] Added "Clear selection" button in toolbar - DONE: Allows manual deselection

@@ -8,11 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectLabel, SelectSeparator, SelectGroup } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2, Save, List, LayoutGrid, FileSpreadsheet, AlertCircle, RotateCcw, Loader2 } from "lucide-react";
+import { Upload, FileText, Search, Filter, Eye, Download, Trash2, FileDown, Settings2, Save, List, LayoutGrid, FileSpreadsheet, AlertCircle, RotateCcw, Loader2, Archive } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Checkbox } from "@/components/ui/checkbox";
 
 // Helper function to export table data as CSV
 function exportToCSV(data: any[], queueItems: any[], filename: string, selectedCaseData: any) {
@@ -221,6 +222,10 @@ export default function Documents() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [documentToDelete, setDocumentToDelete] = useState<number | null>(null);
   
+  // Bulk selection state
+  const [selectedDocuments, setSelectedDocuments] = useState<Set<number>>(new Set());
+  const [selectAll, setSelectAll] = useState(false);
+  
   // Apply a preset
   const applyPreset = useCallback((presetId: string) => {
     const preset = allPresets.find(p => p.id === presetId);
@@ -327,6 +332,74 @@ export default function Documents() {
     } catch (error) {
       console.error('Download error:', error);
       toast.error(`Failed to download file: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  };
+  
+  // Handle bulk selection
+  const toggleDocumentSelection = (documentId: number) => {
+    const newSelection = new Set(selectedDocuments);
+    if (newSelection.has(documentId)) {
+      newSelection.delete(documentId);
+    } else {
+      newSelection.add(documentId);
+    }
+    setSelectedDocuments(newSelection);
+    setSelectAll(false);
+  };
+  
+  const toggleSelectAll = () => {
+    if (selectAll || selectedDocuments.size === filteredDocuments?.length) {
+      setSelectedDocuments(new Set());
+      setSelectAll(false);
+    } else {
+      const allIds = new Set(filteredDocuments?.map(item => item.document.id) || []);
+      setSelectedDocuments(allIds);
+      setSelectAll(true);
+    }
+  };
+  
+  // Handle bulk download
+  const handleBulkDownload = async (type: 'original' | 'bates' | 'both') => {
+    if (selectedDocuments.size === 0) {
+      toast.error('No documents selected');
+      return;
+    }
+    
+    try {
+      toast.info(`Creating ZIP archive with ${selectedDocuments.size} document(s)...`);
+      
+      const result = await trpc.documents.downloadBulk.query({ 
+        ids: Array.from(selectedDocuments), 
+        type 
+      });
+      
+      // Convert base64 to blob
+      const byteCharacters = atob(result.data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: result.mimeType });
+      
+      // Create download link
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = result.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      toast.success(`Downloaded ${selectedDocuments.size} document(s) as ZIP`);
+      
+      // Clear selection
+      setSelectedDocuments(new Set());
+      setSelectAll(false);
+    } catch (error) {
+      console.error('Bulk download error:', error);
+      toast.error(`Failed to create ZIP archive: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
   
@@ -552,6 +625,41 @@ export default function Documents() {
                   </DropdownMenu>
             </div>
 
+            {/* Bulk Actions Toolbar */}
+            {selectedDocuments.size > 0 && (
+              <Card className="mb-4">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary">
+                        {selectedDocuments.size} document{selectedDocuments.size > 1 ? 's' : ''} selected
+                      </Badge>
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => {
+                          setSelectedDocuments(new Set());
+                          setSelectAll(false);
+                        }}
+                      >
+                        Clear selection
+                      </Button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        variant="default"
+                        size="sm"
+                        onClick={() => handleBulkDownload('bates')}
+                      >
+                        <Archive className="mr-2 h-4 w-4" />
+                        Download as ZIP
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+            
             {/* Documents Table */}
             {isLoading ? (
               <div className="text-center py-12 text-muted-foreground">
@@ -563,6 +671,12 @@ export default function Documents() {
                   <Table>
                     <TableHeader>
                       <TableRow>
+                        <TableHead className="w-12">
+                          <Checkbox 
+                            checked={selectAll || selectedDocuments.size === filteredDocuments?.length}
+                            onCheckedChange={toggleSelectAll}
+                          />
+                        </TableHead>
                         {visibleColumns.fileName && <TableHead>File Name</TableHead>}
                         {visibleColumns.batesBegin && <TableHead>Bates Begin</TableHead>}
                         {visibleColumns.batesEnd && <TableHead>Bates End</TableHead>}
@@ -796,6 +910,12 @@ export default function Documents() {
                         
                         return (
                         <TableRow key={item.document.id} className="hover:bg-accent/50">
+                          <TableCell>
+                            <Checkbox 
+                              checked={selectedDocuments.has(item.document.id)}
+                              onCheckedChange={() => toggleDocumentSelection(item.document.id)}
+                            />
+                          </TableCell>
                           {visibleColumns.fileName && (
                             <TableCell className="font-medium">
                               <div className="flex items-center gap-2">
