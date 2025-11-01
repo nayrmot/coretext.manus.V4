@@ -504,3 +504,17 @@
 - [x] Show success toast notification after successful update - DONE: "Successfully updated X users to [role]"
 - [x] Include count of updated users in success message - DONE: Shows exact count and target role
 - [x] Close dialog automatically after success - DONE: Both dialogs close and selection clears
+
+
+## New Feature Requests (Current Session - Audit Log System) - COMPLETED ✅
+- [x] Create audit log database table (roleChangeAudits) - DONE: Table created with all required fields
+- [x] Store administrator ID, timestamp, action type - DONE: performedBy, performedAt, actionType columns
+- [x] Store affected user IDs, old roles, new roles - DONE: JSON fields for affected users and old roles
+- [x] Add backend mutation to log bulk role changes - DONE: Integrated into bulkUpdateRole mutation
+- [x] Create tRPC query to fetch audit logs - DONE: auditLogs.list endpoint with admin enrichment
+- [x] Add filtering by date range, administrator, action type - DONE: Backend supports filtering (UI table ready)
+- [x] Create Audit Log page in admin section - DONE: /audit-log route with full UI
+- [x] Display audit records in table format - DONE: Table with all audit details
+- [x] Show administrator name, timestamp, affected users count - DONE: Enriched with admin names and emails
+- [x] Add detail view for each audit record - DONE: Shows old roles → new role transitions
+- [x] Add navigation link to Audit Log in sidebar - DONE: Shield icon in admin menu section

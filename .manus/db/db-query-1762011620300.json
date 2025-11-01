@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE IF NOT EXISTS roleChangeAudits (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  performedBy INT NOT NULL,\n  actionType VARCHAR(64) DEFAULT 'bulk_role_change' NOT NULL,\n  affectedUserIds TEXT NOT NULL,\n  oldRoles TEXT NOT NULL,\n  newRole ENUM('user', 'admin') NOT NULL,\n  userCount INT NOT NULL,\n  performedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute CREATE TABLE IF NOT EXISTS roleChangeAudits (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  performedBy INT NOT NULL,\n  actionType VARCHAR(64) DEFAULT 'bulk_role_change' NOT NULL,\n  affectedUserIds TEXT NOT NULL,\n  oldRoles TEXT NOT NULL,\n  newRole ENUM('user', 'admin') NOT NULL,\n  userCount INT NOT NULL,\n  performedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 52
+}

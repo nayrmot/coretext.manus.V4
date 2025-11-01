@@ -199,3 +199,27 @@ export const settings = mysqlTable("settings", {
 
 export type Setting = typeof settings.$inferSelect;
 export type InsertSetting = typeof settings.$inferInsert;
+
+/**
+ * Role change audit log - tracks all bulk role assignments
+ */
+export const roleChangeAudits = mysqlTable("roleChangeAudits", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Administrator who performed the bulk role change */
+  performedBy: int("performedBy").notNull(),
+  /** Action type */
+  actionType: varchar("actionType", { length: 64 }).default("bulk_role_change").notNull(),
+  /** JSON array of affected user IDs */
+  affectedUserIds: text("affectedUserIds").notNull(),
+  /** JSON array of old roles (parallel to affectedUserIds) */
+  oldRoles: text("oldRoles").notNull(),
+  /** New role assigned to all users */
+  newRole: mysqlEnum("newRole", ["user", "admin"]).notNull(),
+  /** Number of users affected */
+  userCount: int("userCount").notNull(),
+  /** Timestamp when action was performed */
+  performedAt: timestamp("performedAt").defaultNow().notNull(),
+});
+
+export type RoleChangeAudit = typeof roleChangeAudits.$inferSelect;
+export type InsertRoleChangeAudit = typeof roleChangeAudits.$inferInsert;

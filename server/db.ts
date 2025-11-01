@@ -433,3 +433,33 @@ export async function deleteUser(id: number) {
   
   await db.delete(users).where(eq(users.id, id));
 }
+
+/**
+ * Audit Log Management
+ */
+import { roleChangeAudits, InsertRoleChangeAudit } from "../drizzle/schema";
+
+export async function createRoleChangeAudit(audit: InsertRoleChangeAudit) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(roleChangeAudits).values(audit);
+}
+
+export async function getAllRoleChangeAudits() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(roleChangeAudits).orderBy(desc(roleChangeAudits.performedAt));
+}
+
+export async function getRoleChangeAuditsByAdmin(adminId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db
+    .select()
+    .from(roleChangeAudits)
+    .where(eq(roleChangeAudits.performedBy, adminId))
+    .orderBy(desc(roleChangeAudits.performedAt));
+}

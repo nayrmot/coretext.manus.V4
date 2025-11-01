@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Users, FolderOpen, FileText, FileCheck, Mail, Settings } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Users, FolderOpen, FileText, FileCheck, Mail, Settings, Shield } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -37,6 +37,7 @@ const menuItems = [
 
 const adminMenuItems = [
   { icon: Users, label: "Users", path: "/users" },
+  { icon: Shield, label: "Audit Log", path: "/audit-log" },
   { icon: Settings, label: "Settings", path: "/settings" },
 ];
 

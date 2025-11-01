@@ -447,7 +447,10 @@ export const appRouter = router({
         }
         
         const { ENV } = await import('./_core/env');
-        const { getUserById, updateUserRole } = await import("./db");
+        const { getUserById, updateUserRole, createRoleChangeAudit } = await import("./db");
+        
+        // Collect old roles before updating
+        const affectedUsers: { id: number; oldRole: string }[] = [];
         
         // Process each user and track results
         const results = [];
@@ -467,12 +470,33 @@ export const appRouter = router({
               continue;
             }
             
+            // Store old role
+            if (targetUser) {
+              affectedUsers.push({ id: userId, oldRole: targetUser.role });
+            }
+            
             // Update the role
             await updateUserRole(userId, input.role);
             results.push({ userId, success: true });
           } catch (error: any) {
             results.push({ userId, success: false, error: error.message });
           }
+        }
+        
+        // Create audit log entry for successful updates
+        const successfulUpdates = affectedUsers.filter(u => 
+          results.find(r => r.userId === u.id && r.success)
+        );
+        
+        if (successfulUpdates.length > 0) {
+          await createRoleChangeAudit({
+            performedBy: ctx.user.id,
+            actionType: 'bulk_role_change',
+            affectedUserIds: JSON.stringify(successfulUpdates.map(u => u.id)),
+            oldRoles: JSON.stringify(successfulUpdates.map(u => u.oldRole)),
+            newRole: input.role,
+            userCount: successfulUpdates.length,
+          });
         }
         
         return results;
@@ -505,6 +529,31 @@ export const appRouter = router({
         await deleteUser(input.id);
         return { success: true };
       }),
+  }),
+  
+  auditLogs: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      // Only admins can view audit logs
+      if (ctx.user.role !== 'admin') {
+        throw new Error('Unauthorized: Admin access required');
+      }
+      const { getAllRoleChangeAudits, getUserById } = await import("./db");
+      const audits = await getAllRoleChangeAudits();
+      
+      // Enrich audit logs with administrator names
+      const enrichedAudits = await Promise.all(
+        audits.map(async (audit) => {
+          const admin = await getUserById(audit.performedBy);
+          return {
+            ...audit,
+            adminName: admin?.name || 'Unknown',
+            adminEmail: admin?.email || '',
+          };
+        })
+      );
+      
+      return enrichedAudits;
+    }),
   }),
 });
 
