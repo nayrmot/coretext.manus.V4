@@ -214,3 +214,130 @@ export function getDocumentCategories(basePath: string, clientName: string): str
     return [];
   }
 }
+
+/**
+ * Sanitize folder name to prevent invalid characters
+ */
+function sanitizeFolderName(name: string): string {
+  // Remove invalid characters for file systems
+  return name
+    .replace(/[<>:"/\\|?*\x00-\x1F]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Create a custom subfolder within the Trial folder
+ */
+export async function createTrialSubfolder(
+  basePath: string,
+  clientName: string,
+  subfolderName: string
+): Promise<FolderCreationResult> {
+  const createdFolders: string[] = [];
+  const errors: string[] = [];
+
+  // Sanitize the subfolder name
+  const sanitizedName = sanitizeFolderName(subfolderName);
+  
+  if (!sanitizedName) {
+    return {
+      success: false,
+      createdFolders: [],
+      errors: ['Invalid folder name'],
+    };
+  }
+
+  const clientFolderPath = path.join(basePath, clientName);
+  const trialSubfolderPath = path.join(clientFolderPath, 'Trial', sanitizedName);
+
+  // Check if folder already exists
+  if (fs.existsSync(trialSubfolderPath)) {
+    return {
+      success: false,
+      createdFolders: [],
+      errors: [`Folder "${sanitizedName}" already exists in Trial folder`],
+    };
+  }
+
+  // Create the subfolder
+  const result = createDirectorySafe(trialSubfolderPath);
+  
+  if (result.success) {
+    createdFolders.push(trialSubfolderPath);
+  } else {
+    errors.push(`Failed to create Trial subfolder: ${result.error}`);
+  }
+
+  return {
+    success: errors.length === 0,
+    createdFolders,
+    errors,
+  };
+}
+
+/**
+ * Get list of all subfolders in the Trial folder
+ */
+export function getTrialSubfolders(basePath: string, clientName: string): string[] {
+  const trialPath = path.join(basePath, clientName, 'Trial');
+  
+  try {
+    if (!fs.existsSync(trialPath)) {
+      return [];
+    }
+    
+    const entries = fs.readdirSync(trialPath, { withFileTypes: true });
+    return entries
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name)
+      .sort();
+  } catch (error) {
+    return [];
+  }
+}
+
+/**
+ * Delete a custom subfolder from the Trial folder
+ */
+export async function deleteTrialSubfolder(
+  basePath: string,
+  clientName: string,
+  subfolderName: string
+): Promise<{ success: boolean; error?: string }> {
+  const trialSubfolderPath = path.join(basePath, clientName, 'Trial', subfolderName);
+
+  // Prevent deletion of the default Exhibits folder
+  if (subfolderName === 'Exhibits') {
+    return {
+      success: false,
+      error: 'Cannot delete the default Exhibits folder',
+    };
+  }
+
+  try {
+    if (!fs.existsSync(trialSubfolderPath)) {
+      return {
+        success: false,
+        error: 'Folder does not exist',
+      };
+    }
+
+    // Check if folder is empty
+    const entries = fs.readdirSync(trialSubfolderPath);
+    if (entries.length > 0) {
+      return {
+        success: false,
+        error: 'Cannot delete non-empty folder',
+      };
+    }
+
+    fs.rmdirSync(trialSubfolderPath);
+    return { success: true };
+  } catch (error: any) {
+    return {
+      success: false,
+      error: error.message,
+    };
+  }
+}

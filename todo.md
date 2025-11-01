@@ -601,3 +601,11 @@
 - [x] Modify folderService.ts to create Trial folder
 - [x] Move Exhibits folder creation to be under Trial
 - [x] Updated ALL_CASE_FOLDERS array to use 'Trial/Exhibits' path
+
+## Custom Trial Subfolders Feature (Phase 2 - Nov 1, 2025)
+- [x] Create backend API endpoint to create custom subfolders in Trial folder
+- [x] Add folder validation (name sanitization, prevent duplicates)
+- [x] Build UI dialog for creating new Trial subfolders
+- [x] Add folder list view showing existing Trial subfolders
+- [x] Implement delete functionality for custom subfolders
+- [x] Test folder creation on case detail page

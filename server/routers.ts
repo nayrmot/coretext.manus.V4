@@ -146,6 +146,91 @@ export const appRouter = router({
           createdFolders: createdFolders.length > 0 ? createdFolders : undefined,
         };
       }),
+    
+    createTrialSubfolder: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('caseId' in val) || !('subfolderName' in val)) {
+          throw new Error('Invalid input: expected object with caseId and subfolderName');
+        }
+        const input = val as { caseId: number; subfolderName: string };
+        return input;
+      })
+      .mutation(async ({ input }) => {
+        const { getCaseById } = await import("./db");
+        const { createTrialSubfolder } = await import("./folderService");
+        
+        const caseData = await getCaseById(input.caseId);
+        if (!caseData) {
+          throw new Error('Case not found');
+        }
+        
+        const basePath = caseData.zDriveBasePath || 'Z:\\Shared drives\\Clients';
+        const clientName = `${caseData.lastName}, ${caseData.firstName}`;
+        
+        const result = await createTrialSubfolder(basePath, clientName, input.subfolderName);
+        
+        if (!result.success) {
+          throw new Error(result.errors[0] || 'Failed to create subfolder');
+        }
+        
+        return {
+          success: true,
+          folderName: input.subfolderName,
+          createdPath: result.createdFolders[0],
+        };
+      }),
+    
+    getTrialSubfolders: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('caseId' in val)) {
+          throw new Error('Invalid input: expected object with caseId');
+        }
+        const input = val as { caseId: number };
+        return input;
+      })
+      .query(async ({ input }) => {
+        const { getCaseById } = await import("./db");
+        const { getTrialSubfolders } = await import("./folderService");
+        
+        const caseData = await getCaseById(input.caseId);
+        if (!caseData) {
+          return [];
+        }
+        
+        const basePath = caseData.zDriveBasePath || 'Z:\\Shared drives\\Clients';
+        const clientName = `${caseData.lastName}, ${caseData.firstName}`;
+        
+        return getTrialSubfolders(basePath, clientName);
+      }),
+    
+    deleteTrialSubfolder: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('caseId' in val) || !('subfolderName' in val)) {
+          throw new Error('Invalid input: expected object with caseId and subfolderName');
+        }
+        const input = val as { caseId: number; subfolderName: string };
+        return input;
+      })
+      .mutation(async ({ input }) => {
+        const { getCaseById } = await import("./db");
+        const { deleteTrialSubfolder } = await import("./folderService");
+        
+        const caseData = await getCaseById(input.caseId);
+        if (!caseData) {
+          throw new Error('Case not found');
+        }
+        
+        const basePath = caseData.zDriveBasePath || 'Z:\\Shared drives\\Clients';
+        const clientName = `${caseData.lastName}, ${caseData.firstName}`;
+        
+        const result = await deleteTrialSubfolder(basePath, clientName, input.subfolderName);
+        
+        if (!result.success) {
+          throw new Error(result.error || 'Failed to delete subfolder');
+        }
+        
+        return { success: true };
+      }),
   }),
   
   settings: router({

@@ -9,6 +9,7 @@ import { ArrowLeft, Download, Eye, FileText, FolderOpen, Trash2, Upload } from "
 import { useParams, useLocation } from "wouter";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { TrialFoldersManager } from "@/components/TrialFoldersManager";
 
 export default function CaseDetail() {
   const params = useParams();
@@ -189,6 +190,7 @@ export default function CaseDetail() {
           <TabsList>
             <TabsTrigger value="documents">Documents</TabsTrigger>
             <TabsTrigger value="categories">Categories</TabsTrigger>
+            <TabsTrigger value="folders">Folders</TabsTrigger>
             <TabsTrigger value="details">Case Details</TabsTrigger>
           </TabsList>
 
@@ -305,6 +307,10 @@ export default function CaseDetail() {
                 </Card>
               )}
             </div>
+          </TabsContent>
+
+          <TabsContent value="folders" className="space-y-4">
+            <TrialFoldersManager caseId={caseId!} />
           </TabsContent>
 
           <TabsContent value="details" className="space-y-4">
