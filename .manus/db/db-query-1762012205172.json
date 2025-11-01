@@ -1,0 +1,70 @@
+{
+  "query": "SELECT id, name, email, openId FROM users LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, name, email, openId FROM users LIMIT 10;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Thomas Ryan",
+      "email": "nayrmot@gmail.com",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "2",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "3",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "4",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "5",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "6",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "7",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "8",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "9",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "10",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\topenId\n1\tThomas Ryan\tnayrmot@gmail.com\tmj3vTUZSUx9NwTqf9RjpH7\n2\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n3\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n4\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n5\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n6\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n7\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n8\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n9\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n10\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}

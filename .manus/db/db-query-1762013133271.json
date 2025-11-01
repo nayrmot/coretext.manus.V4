@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM users WHERE (name IS NULL OR name = '') AND openId NOT IN ('mj3vTUZSUx9NwTqf9RjpH7', 'test-user-alice-001', 'test-user-bob-002', 'test-user-carol-003');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute DELETE FROM users WHERE (name IS NULL OR name = '') AND openId NOT IN ('mj3vTUZSUx9NwTqf9RjpH7', 'test-user-alice-001', 'test-user-bob-002', 'test-user-carol-003');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 205
+}

@@ -1,0 +1,14 @@
+{
+  "query": "SELECT DISTINCT openId, COUNT(*) as count FROM users GROUP BY openId;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT DISTINCT openId, COUNT(*) as count FROM users GROUP BY openId;",
+  "rows": [
+    {
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "count": "39"
+    }
+  ],
+  "messages": [],
+  "stdout": "openId\tcount\nmj3vTUZSUx9NwTqf9RjpH7\t39\n",
+  "stderr": "",
+  "execution_time_ms": 52
+}

@@ -522,7 +522,13 @@ export const appRouter = router({
         const { ENV } = await import('./_core/env');
         const { getUserById } = await import("./db");
         const targetUser = await getUserById(input.id);
-        if (targetUser?.openId === ENV.ownerOpenId) {
+        
+        if (!targetUser) {
+          throw new Error('User not found');
+        }
+        
+        // Check if target user is the owner by comparing openId
+        if (targetUser.openId && ENV.ownerOpenId && targetUser.openId === ENV.ownerOpenId) {
           throw new Error('Cannot delete owner account');
         }
         const { deleteUser } = await import("./db");

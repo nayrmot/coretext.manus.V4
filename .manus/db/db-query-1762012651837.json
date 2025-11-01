@@ -1,0 +1,241 @@
+{
+  "query": "SELECT id, name, email, openId, role FROM users ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, name, email, openId, role FROM users ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Thomas Ryan",
+      "email": "nayrmot@gmail.com",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "2",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "3",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "4",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "5",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "6",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "7",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "8",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "9",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "10",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "11",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "12",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "13",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "14",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "15",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "16",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "17",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "18",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "19",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "20",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "21",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "22",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "23",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "24",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "25",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "26",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "27",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "28",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "29",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "30",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "31",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "30001",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    },
+    {
+      "id": "30002",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\topenId\trole\n1\tThomas Ryan\tnayrmot@gmail.com\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n2\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n3\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n4\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n5\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n6\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n7\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n8\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n9\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n10\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n11\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n12\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n13\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n14\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n15\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n16\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n17\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n18\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n19\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n20\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n21\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n22\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n23\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n24\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n25\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n26\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n27\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n28\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n29\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n30\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n31\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n30001\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n30002\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\n",
+  "stderr": "",
+  "execution_time_ms": 51
+}

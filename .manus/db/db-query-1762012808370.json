@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO users (openId, name, email, role, createdAt, updatedAt, lastSignedIn) VALUES \n('test-user-alice-001', 'Alice Johnson', 'alice@example.com', 'user', NOW(), NOW(), NOW()),\n('test-user-bob-002', 'Bob Smith', 'bob@example.com', 'user', NOW(), NOW(), NOW()),\n('test-user-carol-003', 'Carol Davis', 'carol@example.com', 'admin', NOW(), NOW(), NOW());",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute INSERT INTO users (openId, name, email, role, createdAt, updatedAt, lastSignedIn) VALUES \n('test-user-alice-001', 'Alice Johnson', 'alice@example.com', 'user', NOW(), NOW(), NOW()),\n('test-user-bob-002', 'Bob Smith', 'bob@example.com', 'user', NOW(), NOW(), NOW()),\n('test-user-carol-003', 'Carol Davis', 'carol@example.com', 'admin', NOW(), NOW(), NOW());",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 55
+}

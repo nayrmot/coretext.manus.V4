@@ -1,0 +1,82 @@
+{
+  "query": "SELECT id, name, email, openId, role, createdAt FROM users ORDER BY createdAt DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, name, email, openId, role, createdAt FROM users ORDER BY createdAt DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "30026",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:06:03"
+    },
+    {
+      "id": "30025",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:05:46"
+    },
+    {
+      "id": "30024",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:05:46"
+    },
+    {
+      "id": "30022",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:04:34"
+    },
+    {
+      "id": "30023",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:04:34"
+    },
+    {
+      "id": "30021",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:04:09"
+    },
+    {
+      "id": "30012",
+      "name": "Carol Davis",
+      "email": "carol@example.com",
+      "openId": "test-user-carol-003",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:00:08"
+    },
+    {
+      "id": "30011",
+      "name": "Bob Smith",
+      "email": "bob@example.com",
+      "openId": "test-user-bob-002",
+      "role": "user",
+      "createdAt": "2025-11-01 16:00:08"
+    },
+    {
+      "id": "1",
+      "name": "Thomas Ryan",
+      "email": "nayrmot@gmail.com",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 15:40:13"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\topenId\trole\tcreatedAt\n30026\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:06:03\n30025\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:05:46\n30024\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:05:46\n30022\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:04:34\n30023\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:04:34\n30021\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:04:09\n30012\tCarol Davis\tcarol@example.com\ttest-user-carol-003\tadmin\t2025-11-01 16:00:08\n30011\tBob Smith\tbob@example.com\ttest-user-bob-002\tuser\t2025-11-01 16:00:08\n1\tThomas Ryan\tnayrmot@gmail.com\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 15:40:13\n",
+  "stderr": "",
+  "execution_time_ms": 48
+}

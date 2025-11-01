@@ -1,0 +1,40 @@
+{
+  "query": "SELECT id, name, email, openId FROM users WHERE openId = 'mj3vTUZSUx9NwTqf9RjpH7';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, name, email, openId FROM users WHERE openId = 'mj3vTUZSUx9NwTqf9RjpH7';",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Thomas Ryan",
+      "email": "nayrmot@gmail.com",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "30017",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "30018",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "30019",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    },
+    {
+      "id": "30020",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\topenId\n1\tThomas Ryan\tnayrmot@gmail.com\tmj3vTUZSUx9NwTqf9RjpH7\n30017\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n30018\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n30019\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n30020\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\n",
+  "stderr": "",
+  "execution_time_ms": 82
+}
