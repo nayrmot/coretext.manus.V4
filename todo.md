@@ -571,3 +571,9 @@
 - [x] Update auto-generation logic to use [LASTNAME]-PLTF format (remove trailing dash)
 - [x] Update placeholder text and documentation to reflect correct format
 - [x] Test with new case creation
+
+## Document Upload Issue (Bug Fix - Nov 1, 2025)
+- [x] Investigate why upload buttons are not working on case detail page
+- [x] Fix upload functionality for "Upload Documents" and "Upload First Document" buttons
+- [x] Test document upload with actual files
+- [ ] Verify Bates numbering is applied correctly to uploaded documents (requires document processing)

@@ -1,0 +1,13 @@
+{
+  "query": "SHOW TABLES LIKE 'processing%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SHOW TABLES LIKE 'processing%';",
+  "rows": [
+    {
+      "Tables_in_JFA7MAy5NjWE6K2GGtmmA9 (processing%)": "processingQueue"
+    }
+  ],
+  "messages": [],
+  "stdout": "Tables_in_JFA7MAy5NjWE6K2GGtmmA9 (processing%)\nprocessingQueue\n",
+  "stderr": "",
+  "execution_time_ms": 48
+}

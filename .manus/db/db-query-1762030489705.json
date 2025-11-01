@@ -1,0 +1,18 @@
+{
+  "query": "SELECT id, caseId, filename, source, status, createdAt FROM processingQueue ORDER BY createdAt DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, caseId, filename, source, status, createdAt FROM processingQueue ORDER BY createdAt DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "1",
+      "caseId": "1",
+      "filename": "test-document.txt",
+      "source": "manual_upload",
+      "status": "pending",
+      "createdAt": "2025-11-01 20:53:32"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcaseId\tfilename\tsource\tstatus\tcreatedAt\n1\t1\ttest-document.txt\tmanual_upload\tpending\t2025-11-01 20:53:32\n",
+  "stderr": "",
+  "execution_time_ms": 46
+}

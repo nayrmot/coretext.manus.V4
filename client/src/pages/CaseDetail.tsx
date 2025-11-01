@@ -7,11 +7,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { trpc } from "@/lib/trpc";
 import { ArrowLeft, Download, Eye, FileText, FolderOpen, Trash2, Upload } from "lucide-react";
 import { useParams, useLocation } from "wouter";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
 
 export default function CaseDetail() {
   const params = useParams();
   const [, setLocation] = useLocation();
   const caseId = params.id ? Number(params.id) : undefined;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const { data: caseData, isLoading: caseLoading } = trpc.cases.list.useQuery();
   const { data: documents, isLoading: docsLoading } = trpc.documents.list.useQuery(
@@ -59,6 +63,51 @@ export default function CaseDetail() {
     return acc;
   }, {} as Record<string, typeof documents>);
 
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0 || !caseId) return;
+
+    setIsUploading(true);
+    const formData = new FormData();
+    
+    Array.from(files).forEach(file => {
+      formData.append('files', file);
+    });
+    formData.append('caseId', caseId.toString());
+
+    try {
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
+
+      const result = await response.json();
+      toast.success(`Successfully uploaded ${result.filesUploaded} file(s)`);
+      
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      
+      // Refresh documents list
+      window.location.reload();
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to upload files');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -79,10 +128,18 @@ export default function CaseDetail() {
               <FolderOpen className="w-4 h-4 mr-2" />
               Open Folder
             </Button>
-            <Button>
+            <Button onClick={handleUploadClick} disabled={isUploading}>
               <Upload className="w-4 h-4 mr-2" />
-              Upload Documents
+              {isUploading ? 'Uploading...' : 'Upload Documents'}
             </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif,.doc,.docx,.xls,.xlsx,.txt"
+              onChange={handleFileChange}
+              className="hidden"
+            />
           </div>
         </div>
 
@@ -203,9 +260,9 @@ export default function CaseDetail() {
                   <div className="text-center py-12">
                     <FileText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
                     <p className="text-gray-600">No documents uploaded yet</p>
-                    <Button className="mt-4">
+                    <Button className="mt-4" onClick={handleUploadClick} disabled={isUploading}>
                       <Upload className="w-4 h-4 mr-2" />
-                      Upload First Document
+                      {isUploading ? 'Uploading...' : 'Upload First Document'}
                     </Button>
                   </div>
                 )}
