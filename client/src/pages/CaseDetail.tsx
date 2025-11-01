@@ -9,7 +9,7 @@ import { ArrowLeft, Download, Eye, FileText, FolderOpen, Trash2, Upload } from "
 import { useParams, useLocation } from "wouter";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { TrialFoldersManager } from "@/components/TrialFoldersManager";
+import FolderTreeView from "@/components/FolderTreeView";
 
 export default function CaseDetail() {
   const params = useParams();
@@ -310,7 +310,10 @@ export default function CaseDetail() {
           </TabsContent>
 
           <TabsContent value="folders" className="space-y-4">
-            <TrialFoldersManager caseId={caseId!} />
+            <FolderTreeView 
+              caseId={caseId!} 
+              caseName={`${currentCase.lastName}, ${currentCase.firstName}`}
+            />
           </TabsContent>
 
           <TabsContent value="details" className="space-y-4">

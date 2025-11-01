@@ -227,46 +227,46 @@ function sanitizeFolderName(name: string): string {
 }
 
 /**
- * Create a custom subfolder within the Trial folder
+ * Create a custom subfolder at the specified path within a case folder
  */
-export async function createTrialSubfolder(
+export async function createCustomSubfolder(
   basePath: string,
   clientName: string,
-  subfolderName: string
+  folderPath: string
 ): Promise<FolderCreationResult> {
   const createdFolders: string[] = [];
   const errors: string[] = [];
 
-  // Sanitize the subfolder name
-  const sanitizedName = sanitizeFolderName(subfolderName);
+  // Sanitize each part of the folder path
+  const pathParts = folderPath.split('/').map(part => sanitizeFolderName(part));
   
-  if (!sanitizedName) {
+  if (pathParts.some(part => !part)) {
     return {
       success: false,
       createdFolders: [],
-      errors: ['Invalid folder name'],
+      errors: ['Invalid folder path'],
     };
   }
 
   const clientFolderPath = path.join(basePath, clientName);
-  const trialSubfolderPath = path.join(clientFolderPath, 'Trial', sanitizedName);
+  const fullFolderPath = path.join(clientFolderPath, ...pathParts);
 
   // Check if folder already exists
-  if (fs.existsSync(trialSubfolderPath)) {
+  if (fs.existsSync(fullFolderPath)) {
     return {
       success: false,
       createdFolders: [],
-      errors: [`Folder "${sanitizedName}" already exists in Trial folder`],
+      errors: [`Folder "${folderPath}" already exists`],
     };
   }
 
   // Create the subfolder
-  const result = createDirectorySafe(trialSubfolderPath);
+  const result = createDirectorySafe(fullFolderPath);
   
   if (result.success) {
-    createdFolders.push(trialSubfolderPath);
+    createdFolders.push(fullFolderPath);
   } else {
-    errors.push(`Failed to create Trial subfolder: ${result.error}`);
+    errors.push(`Failed to create subfolder: ${result.error}`);
   }
 
   return {
@@ -277,46 +277,69 @@ export async function createTrialSubfolder(
 }
 
 /**
- * Get list of all subfolders in the Trial folder
+ * Get list of all custom subfolders in the case folder
+ * Returns array of folder paths relative to client folder
  */
-export function getTrialSubfolders(basePath: string, clientName: string): string[] {
-  const trialPath = path.join(basePath, clientName, 'Trial');
+export function getCustomSubfolders(basePath: string, clientName: string): Array<{ folderPath: string }> {
+  const clientPath = path.join(basePath, clientName);
+  const customFolders: Array<{ folderPath: string }> = [];
   
-  try {
-    if (!fs.existsSync(trialPath)) {
-      return [];
+  // List of standard folders that should not be considered "custom"
+  const standardFolders = new Set(ALL_CASE_FOLDERS);
+  
+  function scanDirectory(dirPath: string, relativePath: string = '') {
+    try {
+      if (!fs.existsSync(dirPath)) {
+        return;
+      }
+      
+      const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+      
+      for (const entry of entries) {
+        if (entry.isDirectory()) {
+          const entryRelativePath = relativePath ? `${relativePath}/${entry.name}` : entry.name;
+          
+          // If this folder is not in the standard list, it's custom
+          if (!standardFolders.has(entryRelativePath)) {
+            customFolders.push({ folderPath: entryRelativePath });
+          }
+          
+          // Recursively scan subdirectories
+          scanDirectory(path.join(dirPath, entry.name), entryRelativePath);
+        }
+      }
+    } catch (error) {
+      // Ignore errors for individual directories
     }
-    
-    const entries = fs.readdirSync(trialPath, { withFileTypes: true });
-    return entries
-      .filter(entry => entry.isDirectory())
-      .map(entry => entry.name)
-      .sort();
-  } catch (error) {
-    return [];
   }
+  
+  scanDirectory(clientPath);
+  return customFolders.sort((a, b) => a.folderPath.localeCompare(b.folderPath));
 }
 
 /**
- * Delete a custom subfolder from the Trial folder
+ * Delete a custom subfolder from the case folder
  */
-export async function deleteTrialSubfolder(
+export async function deleteCustomSubfolder(
   basePath: string,
   clientName: string,
-  subfolderName: string
+  folderPath: string
 ): Promise<{ success: boolean; error?: string }> {
-  const trialSubfolderPath = path.join(basePath, clientName, 'Trial', subfolderName);
+  const pathParts = folderPath.split('/');
+  const clientFolderPath = path.join(basePath, clientName);
+  const fullFolderPath = path.join(clientFolderPath, ...pathParts);
 
-  // Prevent deletion of the default Exhibits folder
-  if (subfolderName === 'Exhibits') {
+  // Prevent deletion of standard folders
+  const standardFolders = new Set(ALL_CASE_FOLDERS);
+  if (standardFolders.has(folderPath)) {
     return {
       success: false,
-      error: 'Cannot delete the default Exhibits folder',
+      error: 'Cannot delete standard case folders',
     };
   }
 
   try {
-    if (!fs.existsSync(trialSubfolderPath)) {
+    if (!fs.existsSync(fullFolderPath)) {
       return {
         success: false,
         error: 'Folder does not exist',
@@ -324,7 +347,7 @@ export async function deleteTrialSubfolder(
     }
 
     // Check if folder is empty
-    const entries = fs.readdirSync(trialSubfolderPath);
+    const entries = fs.readdirSync(fullFolderPath);
     if (entries.length > 0) {
       return {
         success: false,
@@ -332,7 +355,7 @@ export async function deleteTrialSubfolder(
       };
     }
 
-    fs.rmdirSync(trialSubfolderPath);
+    fs.rmdirSync(fullFolderPath);
     return { success: true };
   } catch (error: any) {
     return {

@@ -609,3 +609,22 @@
 - [x] Add folder list view showing existing Trial subfolders
 - [x] Implement delete functionality for custom subfolders
 - [x] Test folder creation on case detail page
+
+## Folder Tree View with Universal Subfolder Creation (Phase 2 - Nov 1, 2025) - COMPLETED ✅
+- [x] Create FolderTreeView component with expandable/collapsible folders
+- [x] Add "+" button next to each main folder for adding subfolders
+- [x] Implement folder expansion state management
+- [x] Update backend API to support subfolder creation under any main folder (not just Trial)
+- [x] Add folder path validation to prevent creating subfolders outside case folder
+- [x] Display custom subfolders in the tree under their parent folders
+- [x] Add delete functionality for custom subfolders in tree view
+- [x] Replace TrialFoldersManager with new FolderTreeView component
+- [x] Test folder creation under multiple main folders
+
+## UI Reorganization - Move Folders to Sidebar (Nov 1, 2025) - COMPLETED ✅
+- [x] Add "Folders" menu item to left sidebar navigation under Documents
+- [x] Create dedicated /folders page component
+- [x] Move FolderTreeView component to new Folders page
+- [ ] Remove Folders tab from case detail page (optional - can keep both)
+- [x] Add case selector to Folders page
+- [x] Test navigation and functionality
