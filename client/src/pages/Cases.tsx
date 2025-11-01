@@ -370,14 +370,7 @@ function CreateCaseForm({ onSubmit, isLoading }: CreateCaseFormProps) {
     });
   };
 
-  const handleLastNameChange = (value: string) => {
-    setLastName(value);
-    if (value && !batesPrefix) {
-      const cleanedName = value.toUpperCase().replace(/[^A-Z]/g, '').substring(0, 30);
-      const prefix = `${cleanedName}-PLTF-`;
-      setBatesPrefix(prefix);
-    }
-  };
+
 
   return (
     <form onSubmit={handleSubmit}>
@@ -409,7 +402,13 @@ function CreateCaseForm({ onSubmit, isLoading }: CreateCaseFormProps) {
             <Input
               id="lastName"
               value={lastName}
-              onChange={(e) => handleLastNameChange(e.target.value)}
+              onChange={(e) => setLastName(e.target.value)}
+              onBlur={(e) => {
+                if (e.target.value && !batesPrefix) {
+                  const cleanedName = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').substring(0, 30);
+                  setBatesPrefix(`${cleanedName}-PLTF`);
+                }
+              }}
               placeholder="Doe"
               required
             />
@@ -445,9 +444,9 @@ function CreateCaseForm({ onSubmit, isLoading }: CreateCaseFormProps) {
             id="batesPrefix"
             value={batesPrefix}
             onChange={(e) => setBatesPrefix(e.target.value.toUpperCase())}
-            placeholder="SMITH"
+            placeholder="SMITH-PLTF"
             required
-            maxLength={10}
+            maxLength={20}
           />
           <p className="text-xs text-muted-foreground">
             Documents will be labeled as {batesPrefix || "PREFIX"}-000001, {batesPrefix || "PREFIX"}-000002, etc.

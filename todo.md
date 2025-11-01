@@ -566,3 +566,8 @@
 - [x] Add form validation (required fields, email format)
 - [x] Implement save functionality with success/error notifications
 - [x] Refresh user data after successful update
+
+## Bates Prefix Format Fix (Bug Fix - Nov 1, 2025)
+- [x] Update auto-generation logic to use [LASTNAME]-PLTF format (remove trailing dash)
+- [x] Update placeholder text and documentation to reflect correct format
+- [x] Test with new case creation
