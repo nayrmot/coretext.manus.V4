@@ -551,3 +551,10 @@
   - Cleaned up 13 ghost users with NULL names from database
   - Verified fix: No new ghost users created after multiple page visits and authentication calls
   - Files changed: `server/db.ts`, `server/_core/sdk.ts`
+
+## User Profile Page (New Feature - Nov 1, 2025)
+- [x] Create user profile page component (/profile route)
+- [x] Display user account information (name, email, role, login method)
+- [x] Show account creation date and last sign-in timestamp
+- [x] Add profile navigation link in user dropdown menu
+- [x] Style profile page with cards and proper layout
