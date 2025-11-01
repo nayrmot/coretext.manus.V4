@@ -36,9 +36,11 @@ export default function Users() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [bulkRoleDialogOpen, setBulkRoleDialogOpen] = useState(false);
+  const [bulkConfirmDialogOpen, setBulkConfirmDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [newRole, setNewRole] = useState<'admin' | 'user'>('user');
   const [bulkRole, setBulkRole] = useState<'admin' | 'user'>('user');
+  const [confirmText, setConfirmText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'user'>('all');
   const [selectedUserIds, setSelectedUserIds] = useState<Set<number>>(new Set());
@@ -176,12 +178,21 @@ export default function Users() {
     setBulkRoleDialogOpen(true);
   };
 
+  const handleBulkRoleSelected = () => {
+    // Close role selection dialog and open confirmation dialog
+    setBulkRoleDialogOpen(false);
+    setConfirmText('');
+    setBulkConfirmDialogOpen(true);
+  };
+
   const confirmBulkUpdateRole = () => {
     const userIds = Array.from(selectedUserIds);
     bulkUpdateRoleMutation.mutate({
       userIds,
       role: bulkRole,
     });
+    setBulkConfirmDialogOpen(false);
+    setConfirmText('');
   };
 
   const formatDate = (date: Date | string | null) => {
@@ -474,8 +485,46 @@ export default function Users() {
               Cancel
             </Button>
             <Button
+              onClick={handleBulkRoleSelected}
+            >
+              Continue
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Bulk Role Change Confirmation Dialog */}
+      <Dialog open={bulkConfirmDialogOpen} onOpenChange={setBulkConfirmDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Bulk Role Change</DialogTitle>
+            <DialogDescription>
+              You are about to change the role of <strong>{selectedUserIds.size} user{selectedUserIds.size !== 1 ? 's' : ''}</strong> to <strong className="capitalize">{bulkRole}</strong>.
+              <br />
+              <br />
+              Type <strong>confirm</strong> below to proceed with this action.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <input
+              type="text"
+              value={confirmText}
+              onChange={(e) => setConfirmText(e.target.value)}
+              placeholder="Type 'confirm' to proceed"
+              className="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setBulkConfirmDialogOpen(false);
+              setConfirmText('');
+            }}>
+              Cancel
+            </Button>
+            <Button
               onClick={confirmBulkUpdateRole}
-              disabled={bulkUpdateRoleMutation.isPending}
+              disabled={confirmText.toLowerCase() !== 'confirm' || bulkUpdateRoleMutation.isPending}
             >
               {bulkUpdateRoleMutation.isPending && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
