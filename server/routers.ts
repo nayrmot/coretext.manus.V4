@@ -15,6 +15,22 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+    updateProfile: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null) {
+          throw new Error('Invalid input');
+        }
+        const input = val as { name?: string; email?: string };
+        return input;
+      })
+      .mutation(async ({ ctx, input }) => {
+        const { updateUserProfile } = await import("./db");
+        await updateUserProfile(ctx.user.id, input);
+        // Return updated user data
+        const { getUserById } = await import("./db");
+        const updatedUser = await getUserById(ctx.user.id);
+        return updatedUser;
+      }),
   }),
 
   // CoreText feature routers

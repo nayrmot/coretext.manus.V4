@@ -558,3 +558,11 @@
 - [x] Show account creation date and last sign-in timestamp
 - [x] Add profile navigation link in user dropdown menu
 - [x] Style profile page with cards and proper layout
+
+## User Profile Edit Feature (New Feature - Nov 1, 2025)
+- [x] Create backend API endpoint for updating user profile (name, email)
+- [x] Add edit button to profile page
+- [x] Create edit dialog with form fields for name and email
+- [x] Add form validation (required fields, email format)
+- [x] Implement save functionality with success/error notifications
+- [x] Refresh user data after successful update

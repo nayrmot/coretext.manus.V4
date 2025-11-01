@@ -444,6 +444,22 @@ export async function updateUserRole(id: number, role: 'admin' | 'user') {
   await db.update(users).set({ role, updatedAt: new Date() }).where(eq(users.id, id));
 }
 
+export async function updateUserProfile(id: number, updates: { name?: string; email?: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const updateData: Record<string, unknown> = { updatedAt: new Date() };
+  
+  if (updates.name !== undefined) {
+    updateData.name = updates.name;
+  }
+  if (updates.email !== undefined) {
+    updateData.email = updates.email;
+  }
+  
+  await db.update(users).set(updateData).where(eq(users.id, id));
+}
+
 export async function deleteUser(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
