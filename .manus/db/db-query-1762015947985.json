@@ -1,0 +1,31 @@
+{
+  "query": "SELECT id, openId, name, email, role FROM users ORDER BY id",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, openId, name, email, role FROM users ORDER BY id",
+  "rows": [
+    {
+      "id": "1",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "Thomas Ryan",
+      "email": "nayrmot@gmail.com",
+      "role": "admin"
+    },
+    {
+      "id": "30011",
+      "openId": "test-user-bob-002",
+      "name": "Bob Smith",
+      "email": "bob@example.com",
+      "role": "user"
+    },
+    {
+      "id": "30012",
+      "openId": "test-user-carol-003",
+      "name": "Carol Davis",
+      "email": "carol@example.com",
+      "role": "admin"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\topenId\tname\temail\trole\n1\tmj3vTUZSUx9NwTqf9RjpH7\tThomas Ryan\tnayrmot@gmail.com\tadmin\n30011\ttest-user-bob-002\tBob Smith\tbob@example.com\tuser\n30012\ttest-user-carol-003\tCarol Davis\tcarol@example.com\tadmin\n",
+  "stderr": "",
+  "execution_time_ms": 45
+}

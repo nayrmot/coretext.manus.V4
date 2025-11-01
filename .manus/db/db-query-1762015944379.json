@@ -1,0 +1,14 @@
+{
+  "query": "SELECT COUNT(*) as total_users, SUM(CASE WHEN name IS NULL OR name = '' THEN 1 ELSE 0 END) as ghost_users FROM users",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT COUNT(*) as total_users, SUM(CASE WHEN name IS NULL OR name = '' THEN 1 ELSE 0 END) as ghost_users FROM users",
+  "rows": [
+    {
+      "total_users": "3",
+      "ghost_users": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "total_users\tghost_users\n3\t0\n",
+  "stderr": "",
+  "execution_time_ms": 50
+}

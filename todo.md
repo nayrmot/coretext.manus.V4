@@ -533,3 +533,21 @@
 - [x] Fix owner account detection logic - DONE: Added explicit NULL checks before comparison
 - [x] Clean up test users with duplicate owner openId - DONE: Removed all test users with NULL names
 - [x] Verify delete functionality works for non-owner users - DONE: Bob and Carol can be deleted successfully
+
+
+## Critical Bug (Current Session - Automatic Test User Creation) - IN PROGRESS
+- [ ] Investigate what's creating test users with NULL names automatically
+- [ ] Check if it's related to OAuth callback or user list query
+- [ ] Find and fix the root cause
+- [ ] Clean up all automatically created test users
+- [ ] Verify no more test users are created after fix
+
+## Critical Bug Fix (Completed - Nov 1, 2025)
+- [x] Fixed ghost user creation bug in authentication middleware - CRITICAL BUG RESOLVED
+  - Root cause: `upsertUser()` was being called with only `openId` and `lastSignedIn` to update login timestamp
+  - This caused MySQL's `INSERT...ON DUPLICATE KEY UPDATE` to create new users with NULL names
+  - Solution: Created dedicated `updateUserLastSignedIn()` function that only performs UPDATE operations
+  - Modified `server/_core/sdk.ts` to use new function instead of `upsertUser()` for timestamp updates
+  - Cleaned up 13 ghost users with NULL names from database
+  - Verified fix: No new ghost users created after multiple page visits and authentication calls
+  - Files changed: `server/db.ts`, `server/_core/sdk.ts`

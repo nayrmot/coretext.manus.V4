@@ -292,10 +292,8 @@ class SDKServer {
       throw ForbiddenError("User not found");
     }
 
-    await db.upsertUser({
-      openId: user.openId,
-      lastSignedIn: signedInAt,
-    });
+    // Update lastSignedIn timestamp for existing user (UPDATE only, no INSERT)
+    await db.updateUserLastSignedIn(user.openId);
 
     return user;
   }

@@ -1,0 +1,153 @@
+{
+  "query": "SELECT * FROM users WHERE name IS NULL OR name = ''",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT * FROM users WHERE name IS NULL OR name = ''",
+  "rows": [
+    {
+      "id": "30029",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:07:58",
+      "updatedAt": "2025-11-01 16:07:58",
+      "lastSignedIn": "2025-11-01 16:07:58"
+    },
+    {
+      "id": "30030",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:07:58",
+      "updatedAt": "2025-11-01 16:07:58",
+      "lastSignedIn": "2025-11-01 16:07:58"
+    },
+    {
+      "id": "30031",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:07:58",
+      "updatedAt": "2025-11-01 16:07:58",
+      "lastSignedIn": "2025-11-01 16:07:59"
+    },
+    {
+      "id": "30032",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:07:58",
+      "updatedAt": "2025-11-01 16:07:58",
+      "lastSignedIn": "2025-11-01 16:07:59"
+    },
+    {
+      "id": "30033",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:08:13",
+      "updatedAt": "2025-11-01 16:08:13",
+      "lastSignedIn": "2025-11-01 16:08:14"
+    },
+    {
+      "id": "30034",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:08:14",
+      "updatedAt": "2025-11-01 16:08:14",
+      "lastSignedIn": "2025-11-01 16:08:14"
+    },
+    {
+      "id": "30035",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:08:28",
+      "updatedAt": "2025-11-01 16:08:28",
+      "lastSignedIn": "2025-11-01 16:08:28"
+    },
+    {
+      "id": "30036",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:08:28",
+      "updatedAt": "2025-11-01 16:08:28",
+      "lastSignedIn": "2025-11-01 16:08:28"
+    },
+    {
+      "id": "60001",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:48:24",
+      "updatedAt": "2025-11-01 16:48:24",
+      "lastSignedIn": "2025-11-01 16:48:23"
+    },
+    {
+      "id": "60002",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:48:33",
+      "updatedAt": "2025-11-01 16:48:33",
+      "lastSignedIn": "2025-11-01 16:48:33"
+    },
+    {
+      "id": "60003",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:49:13",
+      "updatedAt": "2025-11-01 16:49:13",
+      "lastSignedIn": "2025-11-01 16:49:14"
+    },
+    {
+      "id": "60004",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:49:13",
+      "updatedAt": "2025-11-01 16:49:13",
+      "lastSignedIn": "2025-11-01 16:49:14"
+    },
+    {
+      "id": "60005",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "name": "NULL",
+      "email": "NULL",
+      "loginMethod": "NULL",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:50:05",
+      "updatedAt": "2025-11-01 16:50:05",
+      "lastSignedIn": "2025-11-01 16:50:06"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\topenId\tname\temail\tloginMethod\trole\tcreatedAt\tupdatedAt\tlastSignedIn\n30029\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:07:58\t2025-11-01 16:07:58\t2025-11-01 16:07:58\n30030\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:07:58\t2025-11-01 16:07:58\t2025-11-01 16:07:58\n30031\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:07:58\t2025-11-01 16:07:58\t2025-11-01 16:07:59\n30032\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:07:58\t2025-11-01 16:07:58\t2025-11-01 16:07:59\n30033\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:08:13\t2025-11-01 16:08:13\t2025-11-01 16:08:14\n30034\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:08:14\t2025-11-01 16:08:14\t2025-11-01 16:08:14\n30035\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:08:28\t2025-11-01 16:08:28\t2025-11-01 16:08:28\n30036\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:08:28\t2025-11-01 16:08:28\t2025-11-01 16:08:28\n60001\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:48:24\t2025-11-01 16:48:24\t2025-11-01 16:48:23\n60002\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:48:33\t2025-11-01 16:48:33\t2025-11-01 16:48:33\n60003\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:49:13\t2025-11-01 16:49:13\t2025-11-01 16:49:14\n60004\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:49:13\t2025-11-01 16:49:13\t2025-11-01 16:49:14\n60005\tmj3vTUZSUx9NwTqf9RjpH7\tNULL\tNULL\tNULL\tadmin\t2025-11-01 16:50:05\t2025-11-01 16:50:05\t2025-11-01 16:50:06\n",
+  "stderr": "",
+  "execution_time_ms": 50
+}

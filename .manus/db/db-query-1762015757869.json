@@ -1,0 +1,90 @@
+{
+  "query": "SELECT id, name, email, openId, role, createdAt FROM users WHERE name IS NULL ORDER BY createdAt DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, name, email, openId, role, createdAt FROM users WHERE name IS NULL ORDER BY createdAt DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "60004",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:49:13"
+    },
+    {
+      "id": "60003",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:49:13"
+    },
+    {
+      "id": "60002",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:48:33"
+    },
+    {
+      "id": "60001",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:48:24"
+    },
+    {
+      "id": "30036",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:08:28"
+    },
+    {
+      "id": "30035",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:08:28"
+    },
+    {
+      "id": "30034",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:08:14"
+    },
+    {
+      "id": "30033",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:08:13"
+    },
+    {
+      "id": "30032",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:07:58"
+    },
+    {
+      "id": "30030",
+      "name": "NULL",
+      "email": "NULL",
+      "openId": "mj3vTUZSUx9NwTqf9RjpH7",
+      "role": "admin",
+      "createdAt": "2025-11-01 16:07:58"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\topenId\trole\tcreatedAt\n60004\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:49:13\n60003\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:49:13\n60002\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:48:33\n60001\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:48:24\n30036\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:08:28\n30035\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:08:28\n30034\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:08:14\n30033\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:08:13\n30032\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:07:58\n30030\tNULL\tNULL\tmj3vTUZSUx9NwTqf9RjpH7\tadmin\t2025-11-01 16:07:58\n",
+  "stderr": "",
+  "execution_time_ms": 185
+}

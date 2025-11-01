@@ -89,6 +89,23 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+export async function updateUserLastSignedIn(openId: string): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update user: database not available");
+    return;
+  }
+
+  try {
+    await db.update(users)
+      .set({ lastSignedIn: new Date() })
+      .where(eq(users.openId, openId));
+  } catch (error) {
+    console.error("[Database] Failed to update user lastSignedIn:", error);
+    throw error;
+  }
+}
+
 // CoreText Database Helpers
 
 import { cases, caseAssignments, documentCategories, documents, systemSettings, processingQueue, settings, InsertCase, InsertCaseAssignment, InsertDocumentCategory, InsertDocument, InsertSystemSetting, InsertProcessingQueue, InsertSetting } from "../drizzle/schema";
