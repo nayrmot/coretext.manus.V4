@@ -433,6 +433,51 @@ export const appRouter = router({
         return { success: true };
       }),
     
+    bulkUpdateRole: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('userIds' in val) || !('role' in val)) {
+          throw new Error('Invalid input: expected object with userIds array and role');
+        }
+        return val as { userIds: number[]; role: 'admin' | 'user' };
+      })
+      .mutation(async ({ ctx, input }) => {
+        // Only admins can update roles
+        if (ctx.user.role !== 'admin') {
+          throw new Error('Unauthorized: Admin access required');
+        }
+        
+        const { ENV } = await import('./_core/env');
+        const { getUserById, updateUserRole } = await import("./db");
+        
+        // Process each user and track results
+        const results = [];
+        
+        for (const userId of input.userIds) {
+          try {
+            // Prevent changing current user's role
+            if (userId === ctx.user.id) {
+              results.push({ userId, success: false, error: 'Cannot change your own role' });
+              continue;
+            }
+            
+            // Prevent changing owner's role
+            const targetUser = await getUserById(userId);
+            if (targetUser?.openId === ENV.ownerOpenId) {
+              results.push({ userId, success: false, error: 'Cannot change owner role' });
+              continue;
+            }
+            
+            // Update the role
+            await updateUserRole(userId, input.role);
+            results.push({ userId, success: true });
+          } catch (error: any) {
+            results.push({ userId, success: false, error: error.message });
+          }
+        }
+        
+        return results;
+      }),
+    
     delete: protectedProcedure
       .input((val: unknown) => {
         if (typeof val !== 'object' || val === null || !('id' in val)) {

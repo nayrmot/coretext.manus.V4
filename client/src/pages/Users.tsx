@@ -25,8 +25,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { trpc } from "@/lib/trpc";
-import { Shield, Trash2, UserCog, Loader2, Search } from "lucide-react";
+import { Shield, Trash2, UserCog, Loader2, Search, Users as UsersIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -34,10 +35,14 @@ export default function Users() {
   const { user: currentUser } = useAuth();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [bulkRoleDialogOpen, setBulkRoleDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [newRole, setNewRole] = useState<'admin' | 'user'>('user');
+  const [bulkRole, setBulkRole] = useState<'admin' | 'user'>('user');
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'user'>('all');
+  const [selectedUserIds, setSelectedUserIds] = useState<Set<number>>(new Set());
+  const [selectAll, setSelectAll] = useState(false);
 
   // Fetch users
   const { data: users, isLoading, refetch } = trpc.users.list.useQuery();
@@ -66,6 +71,11 @@ export default function Users() {
     return filtered;
   }, [users, searchQuery, roleFilter]);
 
+  // Get selectable users (exclude current user and owner)
+  const selectableUsers = useMemo(() => {
+    return filteredUsers.filter(user => user.id !== currentUser?.id);
+  }, [filteredUsers, currentUser]);
+
   // Update role mutation
   const updateRoleMutation = trpc.users.updateRole.useMutation({
     onSuccess: () => {
@@ -76,6 +86,28 @@ export default function Users() {
     },
     onError: (error) => {
       toast.error(error.message || "Failed to update user role");
+    },
+  });
+
+  // Bulk update role mutation
+  const bulkUpdateRoleMutation = trpc.users.bulkUpdateRole.useMutation({
+    onSuccess: (result) => {
+      const successCount = result.filter(r => r.success).length;
+      const failCount = result.filter(r => !r.success).length;
+      
+      if (failCount === 0) {
+        toast.success(`Successfully updated ${successCount} user${successCount !== 1 ? 's' : ''}`);
+      } else {
+        toast.warning(`Updated ${successCount} user${successCount !== 1 ? 's' : ''}, ${failCount} failed`);
+      }
+      
+      refetch();
+      setBulkRoleDialogOpen(false);
+      setSelectedUserIds(new Set());
+      setSelectAll(false);
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to update user roles");
     },
   });
 
@@ -116,6 +148,40 @@ export default function Users() {
     if (selectedUser) {
       deleteUserMutation.mutate({ id: selectedUser.id });
     }
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    setSelectAll(checked);
+    if (checked) {
+      const ids = new Set(selectableUsers.map(user => user.id));
+      setSelectedUserIds(ids);
+    } else {
+      setSelectedUserIds(new Set());
+    }
+  };
+
+  const handleSelectUser = (userId: number, checked: boolean) => {
+    const newSelected = new Set(selectedUserIds);
+    if (checked) {
+      newSelected.add(userId);
+    } else {
+      newSelected.delete(userId);
+      setSelectAll(false);
+    }
+    setSelectedUserIds(newSelected);
+  };
+
+  const handleBulkChangeRole = () => {
+    setBulkRole('user');
+    setBulkRoleDialogOpen(true);
+  };
+
+  const confirmBulkUpdateRole = () => {
+    const userIds = Array.from(selectedUserIds);
+    bulkUpdateRoleMutation.mutate({
+      userIds,
+      role: bulkRole,
+    });
   };
 
   const formatDate = (date: Date | string | null) => {
@@ -209,6 +275,37 @@ export default function Users() {
               {roleFilter !== 'all' && ` with role: ${roleFilter}`}
             </p>
           )}
+
+          {/* Bulk Actions Toolbar */}
+          {selectedUserIds.size > 0 && (
+            <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <UsersIcon className="h-5 w-5 text-primary" />
+                <span className="font-medium">
+                  {selectedUserIds.size} user{selectedUserIds.size !== 1 ? 's' : ''} selected
+                </span>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedUserIds(new Set());
+                    setSelectAll(false);
+                  }}
+                >
+                  Clear Selection
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={handleBulkChangeRole}
+                >
+                  <UserCog className="h-4 w-4 mr-2" />
+                  Change Role
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
 
         {isLoading ? (
@@ -220,6 +317,13 @@ export default function Users() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-12">
+                    <Checkbox
+                      checked={selectAll}
+                      onCheckedChange={handleSelectAll}
+                      disabled={selectableUsers.length === 0}
+                    />
+                  </TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Role</TableHead>
@@ -230,59 +334,74 @@ export default function Users() {
               </TableHeader>
               <TableBody>
                 {filteredUsers && filteredUsers.length > 0 ? (
-                  filteredUsers.map((user) => (
-                    <TableRow key={user.id}>
-                      <TableCell className="font-medium">
-                        {user.name || "—"}
-                      </TableCell>
-                      <TableCell>{user.email || "—"}</TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={user.role === 'admin' ? 'default' : 'secondary'}
-                        >
-                          {user.role === 'admin' ? (
-                            <>
-                              <Shield className="h-3 w-3 mr-1" />
-                              Admin
-                            </>
-                          ) : (
-                            'User'
+                  filteredUsers.map((user) => {
+                    const isCurrentUser = user.id === currentUser?.id;
+                    const isSelectable = !isCurrentUser;
+                    
+                    return (
+                      <TableRow key={user.id}>
+                        <TableCell>
+                          <Checkbox
+                            checked={selectedUserIds.has(user.id)}
+                            onCheckedChange={(checked) => handleSelectUser(user.id, checked as boolean)}
+                            disabled={!isSelectable}
+                          />
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {user.name || "—"}
+                          {isCurrentUser && (
+                            <Badge variant="outline" className="ml-2">You</Badge>
                           )}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="capitalize">
-                        {user.loginMethod || "—"}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {formatDate(user.lastSignedIn)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleEditRole(user)}
-                            disabled={user.id === currentUser?.id}
-                            title="Change role"
+                        </TableCell>
+                        <TableCell>{user.email || "—"}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={user.role === 'admin' ? 'default' : 'secondary'}
                           >
-                            <UserCog className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDeleteUser(user)}
-                            disabled={user.id === currentUser?.id}
-                            title="Delete user"
-                          >
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
+                            {user.role === 'admin' ? (
+                              <>
+                                <Shield className="h-3 w-3 mr-1" />
+                                Admin
+                              </>
+                            ) : (
+                              'User'
+                            )}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="capitalize">
+                          {user.loginMethod || "—"}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {formatDate(user.lastSignedIn)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEditRole(user)}
+                              disabled={isCurrentUser}
+                              title="Change role"
+                            >
+                              <UserCog className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteUser(user)}
+                              disabled={isCurrentUser}
+                              title="Delete user"
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                    <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
                       {searchQuery ? 'No users match your search' : 'No users found'}
                     </TableCell>
                   </TableRow>
@@ -325,6 +444,43 @@ export default function Users() {
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
               Update Role
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Bulk Change Role Dialog */}
+      <Dialog open={bulkRoleDialogOpen} onOpenChange={setBulkRoleDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change Role for Multiple Users</DialogTitle>
+            <DialogDescription>
+              Update the role for {selectedUserIds.size} selected user{selectedUserIds.size !== 1 ? 's' : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Select value={bulkRole} onValueChange={(value: 'admin' | 'user') => setBulkRole(value)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select role" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="user">User</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBulkRoleDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={confirmBulkUpdateRole}
+              disabled={bulkUpdateRoleMutation.isPending}
+            >
+              {bulkUpdateRoleMutation.isPending && (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              )}
+              Update {selectedUserIds.size} User{selectedUserIds.size !== 1 ? 's' : ''}
             </Button>
           </DialogFooter>
         </DialogContent>

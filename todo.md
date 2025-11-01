@@ -469,3 +469,19 @@
 - [x] Combine role filter with existing search functionality - DONE: Works seamlessly together
 - [x] Show filter state in UI - DONE: Dropdown shows current selection
 - [x] Update results count to reflect filtered results - DONE: Shows "Found X user(s) with role: [role]"
+
+
+## New Feature Requests (Current Session - Bulk Role Assignment) - COMPLETED ✅
+- [x] Add checkbox selection to user management table - DONE: Checkbox column added
+- [x] Add "Select All" checkbox in table header - DONE: Selects all selectable users
+- [x] Show bulk actions toolbar when users are selected - DONE: Shows "X users selected" with actions
+- [x] Display selected user count in toolbar - DONE: Dynamic count display
+- [x] Add "Change Role" button in bulk actions toolbar - DONE: Opens bulk role dialog
+- [x] Create role selection dialog for bulk operations - DONE: "Change Role for Multiple Users" dialog
+- [x] Implement backend bulk role update endpoint - DONE: bulkUpdateRole tRPC mutation
+- [x] Prevent bulk modification of owner account - DONE: Owner cannot be selected or modified
+- [x] Prevent bulk modification of current user - DONE: Current user checkbox disabled
+- [x] Add confirmation dialog before applying bulk changes - DONE: Dialog shows count and role selection
+- [x] Show success/error notifications after bulk update - DONE: Toast with success/failure counts
+- [x] Clear selection after successful bulk operation - DONE: Selection cleared automatically
+- [x] Handle partial failures gracefully (some succeed, some fail) - DONE: Returns individual results per user
