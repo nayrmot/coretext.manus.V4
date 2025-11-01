@@ -1,0 +1,22 @@
+{
+  "query": "SELECT id, caseId, filename, status FROM processingQueue WHERE status = 'pending' ORDER BY createdAt DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, caseId, filename, status FROM processingQueue WHERE status = 'pending' ORDER BY createdAt DESC;",
+  "rows": [
+    {
+      "id": "2",
+      "caseId": "1",
+      "filename": "2025-08-04 - Certification of Records.pdf",
+      "status": "pending"
+    },
+    {
+      "id": "1",
+      "caseId": "1",
+      "filename": "test-document.txt",
+      "status": "pending"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcaseId\tfilename\tstatus\n2\t1\t2025-08-04 - Certification of Records.pdf\tpending\n1\t1\ttest-document.txt\tpending\n",
+  "stderr": "",
+  "execution_time_ms": 50
+}

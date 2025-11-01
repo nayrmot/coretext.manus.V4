@@ -218,6 +218,10 @@ export default function Documents() {
   const [processingItems, setProcessingItems] = useState<Set<number>>(new Set());
   const [queueItems, setQueueItems] = useState<any[]>([]);
   
+  // Sort state
+  const [sortColumn, setSortColumn] = useState<string | null>(null);
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  
   // Delete confirmation dialog
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [documentToDelete, setDocumentToDelete] = useState<number | null>(null);
@@ -430,6 +434,59 @@ export default function Documents() {
     const matchesCategory = categoryFilter === "all" || item.document.categoryId?.toString() === categoryFilter;
     return matchesSearch && matchesCategory;
   });
+  
+  // Sort documents
+  const sortedDocuments = filteredDocuments?.sort((a, b) => {
+    if (!sortColumn) return 0;
+    
+    let aValue: any;
+    let bValue: any;
+    
+    switch (sortColumn) {
+      case 'fileName':
+        aValue = a.document.filename.toLowerCase();
+        bValue = b.document.filename.toLowerCase();
+        break;
+      case 'batesBegin':
+        aValue = a.document.batesStart || '';
+        bValue = b.document.batesStart || '';
+        break;
+      case 'batesEnd':
+        aValue = a.document.batesEnd || '';
+        bValue = b.document.batesEnd || '';
+        break;
+      case 'pages':
+        aValue = a.document.pageCount || 0;
+        bValue = b.document.pageCount || 0;
+        break;
+      case 'category':
+        aValue = a.category?.categoryName || '';
+        bValue = b.category?.categoryName || '';
+        break;
+      case 'uploaded':
+        aValue = a.document.createdAt ? new Date(a.document.createdAt).getTime() : 0;
+        bValue = b.document.createdAt ? new Date(b.document.createdAt).getTime() : 0;
+        break;
+      default:
+        return 0;
+    }
+    
+    if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
+    if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
+    return 0;
+  });
+  
+  // Handle column header click for sorting
+  const handleSort = (column: string) => {
+    if (sortColumn === column) {
+      // Toggle direction if same column
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      // New column, default to ascending
+      setSortColumn(column);
+      setSortDirection('asc');
+    }
+  };
 
   return (
     <DashboardLayout>
@@ -681,14 +738,68 @@ export default function Documents() {
                             onCheckedChange={toggleSelectAll}
                           />
                         </TableHead>
-                        {visibleColumns.fileName && <TableHead>File Name</TableHead>}
-                        {visibleColumns.batesBegin && <TableHead>Bates Begin</TableHead>}
-                        {visibleColumns.batesEnd && <TableHead>Bates End</TableHead>}
-                        {visibleColumns.pages && <TableHead>Pages</TableHead>}
+                        {visibleColumns.fileName && (
+                          <TableHead className="cursor-pointer select-none" onClick={() => handleSort('fileName')}>
+                            <div className="flex items-center gap-1">
+                              File Name
+                              {sortColumn === 'fileName' && (
+                                <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                              )}
+                            </div>
+                          </TableHead>
+                        )}
+                        {visibleColumns.batesBegin && (
+                          <TableHead className="cursor-pointer select-none" onClick={() => handleSort('batesBegin')}>
+                            <div className="flex items-center gap-1">
+                              Bates Begin
+                              {sortColumn === 'batesBegin' && (
+                                <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                              )}
+                            </div>
+                          </TableHead>
+                        )}
+                        {visibleColumns.batesEnd && (
+                          <TableHead className="cursor-pointer select-none" onClick={() => handleSort('batesEnd')}>
+                            <div className="flex items-center gap-1">
+                              Bates End
+                              {sortColumn === 'batesEnd' && (
+                                <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                              )}
+                            </div>
+                          </TableHead>
+                        )}
+                        {visibleColumns.pages && (
+                          <TableHead className="cursor-pointer select-none" onClick={() => handleSort('pages')}>
+                            <div className="flex items-center gap-1">
+                              Pages
+                              {sortColumn === 'pages' && (
+                                <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                              )}
+                            </div>
+                          </TableHead>
+                        )}
                         {visibleColumns.batesPath && <TableHead>Bates Labeled Path</TableHead>}
-                        {visibleColumns.category && <TableHead>Category</TableHead>}
+                        {visibleColumns.category && (
+                          <TableHead className="cursor-pointer select-none" onClick={() => handleSort('category')}>
+                            <div className="flex items-center gap-1">
+                              Category
+                              {sortColumn === 'category' && (
+                                <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                              )}
+                            </div>
+                          </TableHead>
+                        )}
                         {visibleColumns.status && <TableHead>Status</TableHead>}
-                        {visibleColumns.uploaded && <TableHead>Uploaded</TableHead>}
+                        {visibleColumns.uploaded && (
+                          <TableHead className="cursor-pointer select-none" onClick={() => handleSort('uploaded')}>
+                            <div className="flex items-center gap-1">
+                              Uploaded
+                              {sortColumn === 'uploaded' && (
+                                <span className="text-xs">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                              )}
+                            </div>
+                          </TableHead>
+                        )}
                         <TableHead className="w-12"></TableHead>
                       </TableRow>
                     </TableHeader>
@@ -900,7 +1011,7 @@ export default function Documents() {
                         );
                       })}
                       {/* Show processed documents */}
-                      {filteredDocuments?.map((item) => {
+                      {sortedDocuments?.map((item) => {
                         const selectedCaseData = cases?.find(c => c.id.toString() === selectedCase);
                         const batesPath = item.document.batesStart && selectedCaseData
                           ? generateBatesLabeledPath(

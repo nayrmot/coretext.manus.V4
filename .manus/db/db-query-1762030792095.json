@@ -1,0 +1,17 @@
+{
+  "query": "SELECT id, filename, batesStart, batesEnd, pageCount FROM documents WHERE caseId = 1 ORDER BY createdAt DESC LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, filename, batesStart, batesEnd, pageCount FROM documents WHERE caseId = 1 ORDER BY createdAt DESC LIMIT 5;",
+  "rows": [
+    {
+      "id": "1",
+      "filename": "2025-08-04 - Certification of Records.pdf",
+      "batesStart": "WICK-PLTF00001",
+      "batesEnd": "WICK-PLTF00005",
+      "pageCount": "5"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tfilename\tbatesStart\tbatesEnd\tpageCount\n1\t2025-08-04 - Certification of Records.pdf\tWICK-PLTF00001\tWICK-PLTF00005\t5\n",
+  "stderr": "",
+  "execution_time_ms": 52
+}

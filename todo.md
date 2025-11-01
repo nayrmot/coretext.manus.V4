@@ -577,3 +577,21 @@
 - [x] Fix upload functionality for "Upload Documents" and "Upload First Document" buttons
 - [x] Test document upload with actual files
 - [ ] Verify Bates numbering is applied correctly to uploaded documents (requires document processing)
+
+## Document Processing Pipeline (Bug Fix - Nov 1, 2025)
+- [x] Investigate why uploaded documents remain in "pending" status
+- [x] Check if processing router/worker is functioning
+- [ ] Implement automatic document processing (currently requires manual trigger)
+- [x] Verify Bates number assignment during processing
+- [x] Test manual processing via API endpoint
+- [x] Ensure documents move from pending to active status after processing
+
+## Sortable Document Table Columns (Feature - Nov 1, 2025)
+- [x] Add clickable column headers to documents table
+- [x] Implement sort functionality for File Name column
+- [x] Implement sort functionality for Bates Begin column
+- [x] Implement sort functionality for Bates End column
+- [x] Implement sort functionality for Pages column
+- [x] Add visual indicators (arrows) to show current sort direction
+- [x] Implement sort functionality for Category and Uploaded columns
+- [ ] Test sorting with multiple documents
