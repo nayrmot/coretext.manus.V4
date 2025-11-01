@@ -46,7 +46,7 @@ const ALL_CASE_FOLDERS = [
   'Research',
   'Settlement',
   'Subrogation/Medicaid',
-  'Trial',
+  'Trial/Exhibits',
 ];
 
 /**

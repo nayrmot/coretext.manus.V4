@@ -595,3 +595,9 @@
 - [x] Add visual indicators (arrows) to show current sort direction
 - [x] Implement sort functionality for Category and Uploaded columns
 - [ ] Test sorting with multiple documents
+
+## Folder Structure Update (Phase 2 - Nov 1, 2025)
+- [x] Update folder structure to nest Exhibits under Trial folder
+- [x] Modify folderService.ts to create Trial folder
+- [x] Move Exhibits folder creation to be under Trial
+- [x] Updated ALL_CASE_FOLDERS array to use 'Trial/Exhibits' path
