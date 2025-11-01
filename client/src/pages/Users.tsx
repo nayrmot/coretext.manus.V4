@@ -98,15 +98,17 @@ export default function Users() {
       const failCount = result.filter(r => !r.success).length;
       
       if (failCount === 0) {
-        toast.success(`Successfully updated ${successCount} user${successCount !== 1 ? 's' : ''}`);
+        toast.success(`Successfully updated ${successCount} user${successCount !== 1 ? 's' : ''} to ${bulkRole}`);
       } else {
         toast.warning(`Updated ${successCount} user${successCount !== 1 ? 's' : ''}, ${failCount} failed`);
       }
       
       refetch();
+      setBulkConfirmDialogOpen(false);
       setBulkRoleDialogOpen(false);
       setSelectedUserIds(new Set());
       setSelectAll(false);
+      setConfirmText('');
     },
     onError: (error) => {
       toast.error(error.message || "Failed to update user roles");
@@ -516,10 +518,14 @@ export default function Users() {
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => {
-              setBulkConfirmDialogOpen(false);
-              setConfirmText('');
-            }}>
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setBulkConfirmDialogOpen(false);
+                setConfirmText('');
+              }}
+              disabled={bulkUpdateRoleMutation.isPending}
+            >
               Cancel
             </Button>
             <Button

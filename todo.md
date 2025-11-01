@@ -495,3 +495,12 @@
 - [x] Clear input field when dialog opens - DONE: Input starts empty with autofocus
 - [x] Show error state if typed text doesn't match "confirm" - DONE: Button remains disabled
 - [x] Add cancel option in confirmation dialog - DONE: Cancel button clears state and closes dialog
+
+
+## New Feature Requests (Current Session - Loading Spinner & Success Message) - COMPLETED ✅
+- [x] Show loading spinner in confirmation dialog during mutation - DONE: Loader2 icon appears next to button text
+- [x] Disable all buttons during loading state - DONE: Both Cancel and Update buttons disabled when isPending
+- [x] Keep dialog open while processing - DONE: Dialog stays open during mutation
+- [x] Show success toast notification after successful update - DONE: "Successfully updated X users to [role]"
+- [x] Include count of updated users in success message - DONE: Shows exact count and target role
+- [x] Close dialog automatically after success - DONE: Both dialogs close and selection clears
