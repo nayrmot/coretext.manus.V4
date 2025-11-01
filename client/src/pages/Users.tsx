@@ -37,22 +37,34 @@ export default function Users() {
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [newRole, setNewRole] = useState<'admin' | 'user'>('user');
   const [searchQuery, setSearchQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'user'>('all');
 
   // Fetch users
   const { data: users, isLoading, refetch } = trpc.users.list.useQuery();
 
-  // Filter users based on search query
+  // Filter users based on search query and role filter
   const filteredUsers = useMemo(() => {
     if (!users) return [];
-    if (!searchQuery.trim()) return users;
-
-    const query = searchQuery.toLowerCase();
-    return users.filter(
+    
+    let filtered = users;
+    
+    // Apply role filter
+    if (roleFilter !== 'all') {
+      filtered = filtered.filter(user => user.role === roleFilter);
+    }
+    
+    // Apply search query
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(
       (user) =>
         user.name?.toLowerCase().includes(query) ||
         user.email?.toLowerCase().includes(query)
-    );
-  }, [users, searchQuery]);
+      );
+    }
+    
+    return filtered;
+  }, [users, searchQuery, roleFilter]);
 
   // Update role mutation
   const updateRoleMutation = trpc.users.updateRole.useMutation({
@@ -156,30 +168,45 @@ export default function Users() {
             </div>
           </div>
 
-          {/* Search Bar */}
-          <div className="relative mt-6">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search users by name or email..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                ✕
-              </button>
-            )}
+          {/* Search Bar and Role Filter */}
+          <div className="flex gap-4 mt-6">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search users by name or email..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+            
+            {/* Role Filter */}
+            <Select value={roleFilter} onValueChange={(value: 'all' | 'admin' | 'user') => setRoleFilter(value)}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by role" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Roles</SelectItem>
+                <SelectItem value="admin">Admin</SelectItem>
+                <SelectItem value="user">User</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Results count */}
-          {searchQuery && (
+          {(searchQuery || roleFilter !== 'all') && (
             <p className="text-sm text-muted-foreground mt-2">
               Found {filteredUsers.length} user{filteredUsers.length !== 1 ? 's' : ''}
+              {roleFilter !== 'all' && ` with role: ${roleFilter}`}
             </p>
           )}
         </div>
