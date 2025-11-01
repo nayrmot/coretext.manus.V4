@@ -3,7 +3,7 @@
 ## Phase 1: Core Infrastructure & Authentication
 - [x] Set up Google OAuth authentication with Google Workspace
 - [x] Implement role-based access control (Admin, Attorney, Paralegal)
-- [ ] Create user management interface
+- [x] Create user management interface
 - [x] Set up database schema for users, cases, and documents
 
 ## Phase 2: Client & Case Management
