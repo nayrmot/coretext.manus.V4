@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { trpc } from "@/lib/trpc";
-import { Shield, Trash2, UserCog, Loader2 } from "lucide-react";
+import { Shield, Trash2, UserCog, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -36,9 +36,23 @@ export default function Users() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [newRole, setNewRole] = useState<'admin' | 'user'>('user');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Fetch users
   const { data: users, isLoading, refetch } = trpc.users.list.useQuery();
+
+  // Filter users based on search query
+  const filteredUsers = useMemo(() => {
+    if (!users) return [];
+    if (!searchQuery.trim()) return users;
+
+    const query = searchQuery.toLowerCase();
+    return users.filter(
+      (user) =>
+        user.name?.toLowerCase().includes(query) ||
+        user.email?.toLowerCase().includes(query)
+    );
+  }, [users, searchQuery]);
 
   // Update role mutation
   const updateRoleMutation = trpc.users.updateRole.useMutation({
@@ -132,13 +146,42 @@ export default function Users() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
-            <p className="text-muted-foreground mt-2">
-              Manage team members and permissions
-            </p>
+        <div>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
+              <p className="text-muted-foreground mt-2">
+                Manage team members and permissions
+              </p>
+            </div>
           </div>
+
+          {/* Search Bar */}
+          <div className="relative mt-6">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search users by name or email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* Results count */}
+          {searchQuery && (
+            <p className="text-sm text-muted-foreground mt-2">
+              Found {filteredUsers.length} user{filteredUsers.length !== 1 ? 's' : ''}
+            </p>
+          )}
         </div>
 
         {isLoading ? (
@@ -159,8 +202,8 @@ export default function Users() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {users && users.length > 0 ? (
-                  users.map((user) => (
+                {filteredUsers && filteredUsers.length > 0 ? (
+                  filteredUsers.map((user) => (
                     <TableRow key={user.id}>
                       <TableCell className="font-medium">
                         {user.name || "—"}
@@ -213,7 +256,7 @@ export default function Users() {
                 ) : (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
-                      No users found
+                      {searchQuery ? 'No users match your search' : 'No users found'}
                     </TableCell>
                   </TableRow>
                 )}
