@@ -935,3 +935,14 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [ ] Test filtering by single metadata field
 - [ ] Test filtering by multiple metadata fields combined
 - [ ] Test search with provider filters
+
+
+## Default Global Providers - Phase 1 (Nov 2, 2025) - COMPLETED ✅
+- [x] Create seed-providers.mjs script with default providers
+- [x] Add Cleveland-area hospital systems (Cleveland Clinic, University Hospitals, MetroHealth)
+- [x] Add major insurance companies (State Farm, Progressive, Allstate, etc.)
+- [x] Add government entities (Social Security, Medicare, Medicaid)
+- [x] Add common employer types
+- [x] Run seed script to populate providers table
+- [ ] Test provider dropdown in upload dialog shows all defaults (next)
+- [ ] Verify providers appear in filter dropdown (next)

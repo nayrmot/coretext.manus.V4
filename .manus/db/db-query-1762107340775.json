@@ -1,0 +1,120 @@
+{
+  "query": "SELECT id, name, providerType FROM providers ORDER BY providerType, name LIMIT 25;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute SELECT id, name, providerType FROM providers ORDER BY providerType, name LIMIT 25;",
+  "rows": [
+    {
+      "id": "8",
+      "name": "Allstate Insurance",
+      "providerType": "hospital"
+    },
+    {
+      "id": "18",
+      "name": "Amazon Fulfillment Center",
+      "providerType": "hospital"
+    },
+    {
+      "id": "1",
+      "name": "Cleveland Clinic",
+      "providerType": "hospital"
+    },
+    {
+      "id": "19",
+      "name": "Cleveland Clinic (Employer)",
+      "providerType": "hospital"
+    },
+    {
+      "id": "4",
+      "name": "Cleveland Clinic Akron General",
+      "providerType": "hospital"
+    },
+    {
+      "id": "12",
+      "name": "Farmers Insurance",
+      "providerType": "hospital"
+    },
+    {
+      "id": "9",
+      "name": "Geico Insurance",
+      "providerType": "hospital"
+    },
+    {
+      "id": "21",
+      "name": "Independent Medical Examiner",
+      "providerType": "hospital"
+    },
+    {
+      "id": "11",
+      "name": "Liberty Mutual Insurance",
+      "providerType": "hospital"
+    },
+    {
+      "id": "16",
+      "name": "Medicaid - Ohio Department of Medicaid",
+      "providerType": "hospital"
+    },
+    {
+      "id": "15",
+      "name": "Medicare",
+      "providerType": "hospital"
+    },
+    {
+      "id": "3",
+      "name": "MetroHealth Medical Center",
+      "providerType": "hospital"
+    },
+    {
+      "id": "10",
+      "name": "Nationwide Insurance",
+      "providerType": "hospital"
+    },
+    {
+      "id": "17",
+      "name": "Ohio Bureau of Workers' Compensation",
+      "providerType": "hospital"
+    },
+    {
+      "id": "7",
+      "name": "Progressive Insurance",
+      "providerType": "hospital"
+    },
+    {
+      "id": "14",
+      "name": "Social Security Administration",
+      "providerType": "hospital"
+    },
+    {
+      "id": "5",
+      "name": "St. Vincent Charity Medical Center",
+      "providerType": "hospital"
+    },
+    {
+      "id": "6",
+      "name": "State Farm Insurance",
+      "providerType": "hospital"
+    },
+    {
+      "id": "13",
+      "name": "USAA Insurance",
+      "providerType": "hospital"
+    },
+    {
+      "id": "20",
+      "name": "University Hospitals (Employer)",
+      "providerType": "hospital"
+    },
+    {
+      "id": "2",
+      "name": "University Hospitals Cleveland Medical Center",
+      "providerType": "hospital"
+    },
+    {
+      "id": "22",
+      "name": "Vocational Rehabilitation Specialist",
+      "providerType": "hospital"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tproviderType\n8\tAllstate Insurance\thospital\n18\tAmazon Fulfillment Center\thospital\n1\tCleveland Clinic\thospital\n19\tCleveland Clinic (Employer)\thospital\n4\tCleveland Clinic Akron General\thospital\n12\tFarmers Insurance\thospital\n9\tGeico Insurance\thospital\n21\tIndependent Medical Examiner\thospital\n11\tLiberty Mutual Insurance\thospital\n16\tMedicaid - Ohio Department of Medicaid\thospital\n15\tMedicare\thospital\n3\tMetroHealth Medical Center\thospital\n10\tNationwide Insurance\thospital\n17\tOhio Bureau of Workers' Compensation\thospital\n7\tProgressive Insurance\thospital\n14\tSocial Security Administration\thospital\n5\tSt. Vincent Charity Medical Center\thospital\n6\tState Farm Insurance\thospital\n13\tUSAA Insurance\thospital\n20\tUniversity Hospitals (Employer)\thospital\n2\tUniversity Hospitals Cleveland Medical Center\thospital\n22\tVocational Rehabilitation Specialist\thospital\n",
+  "stderr": "",
+  "execution_time_ms": 48
+}
