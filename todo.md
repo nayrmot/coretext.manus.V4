@@ -919,3 +919,19 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [ ] Update documents table display to show provider and source label columns
 - [ ] Test upload with provider selection
 - [ ] Test upload with different source types
+
+
+## Document Search and Filtering System (Nov 2, 2025)
+- [x] Add filter controls to documents table header
+- [x] Add provider filter dropdown
+- [x] Add "Obtained By" filter dropdown
+- [x] Add "Source Type" filter dropdown
+- [x] Add production set search/filter
+- [ ] Add date range filters (obtained date, produced date) - deferred
+- [x] Add "Show Only Duplicates" toggle
+- [x] Update frontend filtering logic to use all metadata fields
+- [ ] Add provider and source label columns to documents table (next)
+- [ ] Add obtained by and production set columns to documents table (next)
+- [ ] Test filtering by single metadata field
+- [ ] Test filtering by multiple metadata fields combined
+- [ ] Test search with provider filters

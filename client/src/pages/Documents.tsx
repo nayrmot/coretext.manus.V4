@@ -181,6 +181,16 @@ export default function Documents() {
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   
+  // Multi-version tracking filters
+  const [providerFilter, setProviderFilter] = useState<string>("all");
+  const [obtainedByFilter, setObtainedByFilter] = useState<string>("all");
+  const [sourceTypeFilter, setSourceTypeFilter] = useState<string>("all");
+  const [productionSetFilter, setProductionSetFilter] = useState<string>("");
+  const [showOnlyDuplicates, setShowOnlyDuplicates] = useState(false);
+  
+  // Load providers for filter dropdown
+  const { data: providers } = trpc.providers.list.useQuery();
+  
   // Load custom presets from localStorage
   const [customPresets, setCustomPresets] = useState<ColumnPreset[]>(() => {
     const saved = localStorage.getItem('columnPresets');
@@ -432,7 +442,13 @@ export default function Documents() {
   const filteredDocuments = documents?.filter((item) => {
     const matchesSearch = item.document.filename.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === "all" || item.document.categoryId?.toString() === categoryFilter;
-    return matchesSearch && matchesCategory;
+    const matchesProvider = providerFilter === "all" || item.document.providerId?.toString() === providerFilter;
+    const matchesObtainedBy = obtainedByFilter === "all" || item.document.obtainedBy === obtainedByFilter;
+    const matchesSourceType = sourceTypeFilter === "all" || item.document.sourceType === sourceTypeFilter;
+    const matchesProductionSet = !productionSetFilter || item.document.productionSet?.toLowerCase().includes(productionSetFilter.toLowerCase());
+    const matchesDuplicateFilter = !showOnlyDuplicates || item.document.isDuplicate;
+    
+    return matchesSearch && matchesCategory && matchesProvider && matchesObtainedBy && matchesSourceType && matchesProductionSet && matchesDuplicateFilter;
   });
   
   // Sort documents
@@ -568,31 +584,102 @@ export default function Documents() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Search documents..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10"
-                    />
+                <div className="space-y-4">
+                  {/* Row 1: Search and Category */}
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Search documents..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                    <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Filter by category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Categories</SelectItem>
+                        <SelectItem value="1">Medical Records</SelectItem>
+                        <SelectItem value="2">Medical Bills</SelectItem>
+                        <SelectItem value="3">Legal Pleadings</SelectItem>
+                        <SelectItem value="4">Correspondence</SelectItem>
+                        <SelectItem value="5">Discovery Documents</SelectItem>
+                        <SelectItem value="6">Expert Reports</SelectItem>
+                        <SelectItem value="7">Photographs</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Filter by category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Categories</SelectItem>
-                      <SelectItem value="1">Medical Records</SelectItem>
-                      <SelectItem value="2">Medical Bills</SelectItem>
-                      <SelectItem value="3">Legal Pleadings</SelectItem>
-                      <SelectItem value="4">Correspondence</SelectItem>
-                      <SelectItem value="5">Discovery Documents</SelectItem>
-                      <SelectItem value="6">Expert Reports</SelectItem>
-                      <SelectItem value="7">Photographs</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  
+                  {/* Row 2: Provider and Obtained By */}
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <Select value={providerFilter} onValueChange={setProviderFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Providers" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Providers</SelectItem>
+                        {providers?.map((provider) => (
+                          <SelectItem key={provider.id} value={provider.id.toString()}>
+                            {provider.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    
+                    <Select value={obtainedByFilter} onValueChange={setObtainedByFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Sources" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Sources</SelectItem>
+                        <SelectItem value="internal">Internal</SelectItem>
+                        <SelectItem value="plaintiff">Plaintiff</SelectItem>
+                        <SelectItem value="defendant">Defendant</SelectItem>
+                        <SelectItem value="third_party">Third Party</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    
+                    <Select value={sourceTypeFilter} onValueChange={setSourceTypeFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All Label Types" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Label Types</SelectItem>
+                        <SelectItem value="unlabeled">Unlabeled</SelectItem>
+                        <SelectItem value="bates">Bates Number</SelectItem>
+                        <SelectItem value="mrn">Medical Record Number</SelectItem>
+                        <SelectItem value="claim">Claim/Policy Number</SelectItem>
+                        <SelectItem value="email">Email/Production ID</SelectItem>
+                        <SelectItem value="page">Page Numbers</SelectItem>
+                        <SelectItem value="date">Date Stamp</SelectItem>
+                        <SelectItem value="filename">Original Filename</SelectItem>
+                        <SelectItem value="custom">Custom Label</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {/* Row 3: Production Set and Duplicates Toggle */}
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Input
+                      placeholder="Filter by production set..."
+                      value={productionSetFilter}
+                      onChange={(e) => setProductionSetFilter(e.target.value)}
+                    />
+                    
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="showDuplicates"
+                        checked={showOnlyDuplicates}
+                        onCheckedChange={(checked) => setShowOnlyDuplicates(checked as boolean)}
+                      />
+                      <Label htmlFor="showDuplicates" className="text-sm font-normal cursor-pointer">
+                        Show only duplicate versions
+                      </Label>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
