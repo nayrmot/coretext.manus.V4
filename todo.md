@@ -964,3 +964,12 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [ ] Add bulk accept/reject functionality (deferred - can add later if needed)
 - [ ] Test extraction with sample medical records (next)
 - [ ] Refine AI prompt based on extraction accuracy (next)
+
+
+## Manual Provider Creation from Suggestions UI (Nov 2, 2025)
+- [x] Add "Add New Provider" button to SuggestedProviders component
+- [x] Create AddProviderDialog component with form fields
+- [x] Add form fields: name, type, specialty, NPI number, contact info
+- [x] Integrate with existing providers.create endpoint
+- [x] Show success toast and refresh suggestions list after creation
+- [ ] Test manual provider creation workflow (ready for testing)

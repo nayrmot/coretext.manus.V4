@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, XCircle, Loader2, Building2, FileText, Briefcase, Scale, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
+import AddProviderDialog from "@/components/AddProviderDialog";
 
 interface SuggestedProvidersProps {
   caseId: number;
@@ -115,16 +116,25 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
     return (
       <Card>
         <CardHeader>
-          <CardTitle>AI-Suggested Providers</CardTitle>
-          <CardDescription>
-            Providers automatically detected from uploaded documents
-          </CardDescription>
+          <div className="flex items-start justify-between">
+            <div>
+              <CardTitle>AI-Suggested Providers</CardTitle>
+              <CardDescription>
+                Providers automatically detected from uploaded documents
+              </CardDescription>
+            </div>
+            <AddProviderDialog 
+              onSuccess={() => {
+                utils.providers.list.invalidate();
+              }} 
+            />
+          </div>
         </CardHeader>
         <CardContent>
           <div className="text-center py-8 text-muted-foreground">
             <Building2 className="h-12 w-12 mx-auto mb-3 opacity-50" />
             <p>No provider suggestions yet</p>
-            <p className="text-sm mt-1">Upload documents to automatically detect providers</p>
+            <p className="text-sm mt-1">Upload documents to automatically detect providers, or add manually</p>
           </div>
         </CardContent>
       </Card>
@@ -134,10 +144,19 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>AI-Suggested Providers ({pendingSuggestions.length})</CardTitle>
-        <CardDescription>
-          Review and accept providers detected from your documents
-        </CardDescription>
+        <div className="flex items-start justify-between">
+          <div>
+            <CardTitle>AI-Suggested Providers ({pendingSuggestions.length})</CardTitle>
+            <CardDescription>
+              Review and accept providers detected from your documents
+            </CardDescription>
+          </div>
+          <AddProviderDialog 
+            onSuccess={() => {
+              utils.providers.list.invalidate();
+            }} 
+          />
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
         {pendingSuggestions.map((suggestion) => {
