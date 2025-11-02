@@ -496,3 +496,71 @@ export async function getRoleChangeAuditsByAdmin(adminId: number) {
     .where(eq(roleChangeAudits.performedBy, adminId))
     .orderBy(desc(roleChangeAudits.performedAt));
 }
+
+
+// Provider management functions
+import { providers, InsertProvider, Provider } from "../drizzle/schema";
+
+export async function getAllProviders(): Promise<Provider[]> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get providers: database not available");
+    return [];
+  }
+  
+  const result = await db.select().from(providers);
+  return result;
+}
+
+export async function getProviderById(id: number): Promise<Provider | undefined> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get provider: database not available");
+    return undefined;
+  }
+  
+  const result = await db.select().from(providers).where(eq(providers.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createProvider(provider: InsertProvider): Promise<Provider> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  const result = await db.insert(providers).values(provider);
+  const insertId = Number(result[0].insertId);
+  
+  const newProvider = await getProviderById(insertId);
+  if (!newProvider) {
+    throw new Error("Failed to retrieve created provider");
+  }
+  
+  return newProvider;
+}
+
+export async function updateProvider(id: number, updates: Partial<InsertProvider>): Promise<Provider> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  await db.update(providers).set(updates).where(eq(providers.id, id));
+  
+  const updated = await getProviderById(id);
+  if (!updated) {
+    throw new Error("Provider not found after update");
+  }
+  
+  return updated;
+}
+
+export async function deleteProvider(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  await db.delete(providers).where(eq(providers.id, id));
+}

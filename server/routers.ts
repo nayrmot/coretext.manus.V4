@@ -726,6 +726,76 @@ export const appRouter = router({
       }),
   }),
   
+  providers: router({
+    list: protectedProcedure.query(async () => {
+      const { getAllProviders } = await import("./db");
+      return await getAllProviders();
+    }),
+    
+    getById: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('id' in val)) {
+          throw new Error('Invalid input: expected object with id');
+        }
+        return val as { id: number };
+      })
+      .query(async ({ input }) => {
+        const { getProviderById } = await import("./db");
+        return await getProviderById(input.id);
+      }),
+    
+    create: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null) {
+          throw new Error('Invalid input');
+        }
+        return val as {
+          name: string;
+          providerType: 'hospital' | 'insurance' | 'employer' | 'attorney' | 'other';
+          address?: string;
+          contactInfo?: string;
+          notes?: string;
+        };
+      })
+      .mutation(async ({ input }) => {
+        const { createProvider } = await import("./db");
+        return await createProvider(input);
+      }),
+    
+    update: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('id' in val)) {
+          throw new Error('Invalid input: expected object with id');
+        }
+        return val as {
+          id: number;
+          name?: string;
+          providerType?: 'hospital' | 'insurance' | 'employer' | 'attorney' | 'other';
+          address?: string;
+          contactInfo?: string;
+          notes?: string;
+        };
+      })
+      .mutation(async ({ input }) => {
+        const { updateProvider } = await import("./db");
+        const { id, ...updates } = input;
+        return await updateProvider(id, updates);
+      }),
+    
+    delete: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('id' in val)) {
+          throw new Error('Invalid input: expected object with id');
+        }
+        return val as { id: number };
+      })
+      .mutation(async ({ input }) => {
+        const { deleteProvider } = await import("./db");
+        await deleteProvider(input.id);
+        return { success: true };
+      }),
+  }),
+  
   auditLogs: router({
     list: protectedProcedure.query(async ({ ctx }) => {
       // Only admins can view audit logs

@@ -864,7 +864,9 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [x] Create providers table in database schema
 - [x] Add version tracking fields to documents table (providerId, documentGroupId, versionNumber, obtainedBy, obtainedDate, producedDate, isDuplicate, primaryVersionId)
 - [x] Create customSubfolders table in database schema
-- [ ] Create provider management backend API (CRUD operations)
+- [x] Create provider management backend API (CRUD operations)
+- [x] Add getAllProviders, getProviderById, createProvider, updateProvider, deleteProvider functions to db.ts
+- [x] Add providers router with list, getById, create, update, delete endpoints
 - [ ] Build provider management UI page
 - [ ] Update upload dialog with provider selection
 - [ ] Add "Obtained By" field (Plaintiff/Defendant/Direct/Third Party)
