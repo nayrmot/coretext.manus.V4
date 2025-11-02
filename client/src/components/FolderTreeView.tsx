@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Folder, FolderPlus, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Folder, FolderPlus, Plus, Trash2, Pencil } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -33,6 +33,9 @@ export default function FolderTreeView({ caseId, caseName }: FolderTreeViewProps
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [selectedParentPath, setSelectedParentPath] = useState("");
   const [newFolderName, setNewFolderName] = useState("");
+  const [showRenameDialog, setShowRenameDialog] = useState(false);
+  const [renamingFolderPath, setRenamingFolderPath] = useState("");
+  const [renameFolderName, setRenameFolderName] = useState("");
 
   const utils = trpc.useUtils();
 
@@ -61,6 +64,20 @@ export default function FolderTreeView({ caseId, caseName }: FolderTreeViewProps
     },
     onError: (error) => {
       toast.error(error.message || "Failed to delete subfolder");
+    },
+  });
+
+  // Rename subfolder mutation
+  const renameSubfolder = trpc.cases.renameCustomSubfolder.useMutation({
+    onSuccess: () => {
+      toast.success("Subfolder renamed successfully");
+      setShowRenameDialog(false);
+      setRenameFolderName("");
+      setRenamingFolderPath("");
+      utils.cases.getCustomSubfolders.invalidate({ caseId });
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to rename subfolder");
     },
   });
 
@@ -196,6 +213,26 @@ export default function FolderTreeView({ caseId, caseName }: FolderTreeViewProps
     }
   };
 
+  const handleRenameSubfolder = (folderPath: string) => {
+    const folderName = folderPath.split('/').pop() || '';
+    setRenamingFolderPath(folderPath);
+    setRenameFolderName(folderName);
+    setShowRenameDialog(true);
+  };
+
+  const handleSubmitRename = () => {
+    if (!renameFolderName.trim()) {
+      toast.error("Please enter a folder name");
+      return;
+    }
+
+    renameSubfolder.mutate({
+      caseId,
+      oldFolderPath: renamingFolderPath,
+      newFolderName: renameFolderName.trim(),
+    });
+  };
+
   const renderFolderNode = (node: FolderNode, level: number = 0) => {
     const isExpanded = expandedFolders.has(node.path);
     const hasChildren = node.children && node.children.length > 0;
@@ -238,15 +275,26 @@ export default function FolderTreeView({ caseId, caseName }: FolderTreeViewProps
             </Button>
             
             {node.isCustom && (
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 w-7 p-0 text-destructive hover:text-destructive"
-                onClick={() => handleDeleteSubfolder(node.path)}
-                title="Delete subfolder"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
+              <>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 w-7 p-0"
+                  onClick={() => handleRenameSubfolder(node.path)}
+                  title="Rename subfolder"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+                  onClick={() => handleDeleteSubfolder(node.path)}
+                  title="Delete subfolder"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </>
             )}
           </div>
         </div>
@@ -331,6 +379,56 @@ export default function FolderTreeView({ caseId, caseName }: FolderTreeViewProps
               disabled={createSubfolder.isPending || !newFolderName.trim()}
             >
               {createSubfolder.isPending ? "Creating..." : "Create Folder"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showRenameDialog} onOpenChange={setShowRenameDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename Subfolder</DialogTitle>
+            <DialogDescription>
+              Enter a new name for this subfolder.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="renameFolderName">New Folder Name</Label>
+              <Input
+                id="renameFolderName"
+                placeholder="e.g., Witness Statements, Evidence Photos"
+                value={renameFolderName}
+                onChange={(e) => setRenameFolderName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSubmitRename();
+                  }
+                }}
+              />
+            </div>
+
+            {renamingFolderPath && (
+              <Alert>
+                <Info className="h-4 w-4" />
+                <AlertDescription>
+                  Renaming: <code className="text-xs bg-muted px-1 py-0.5 rounded">{renamingFolderPath}</code>
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowRenameDialog(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmitRename}
+              disabled={renameSubfolder.isPending || !renameFolderName.trim()}
+            >
+              {renameSubfolder.isPending ? "Renaming..." : "Rename Folder"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -628,3 +628,14 @@
 - [ ] Remove Folders tab from case detail page (optional - can keep both)
 - [x] Add case selector to Folders page
 - [x] Test navigation and functionality
+
+## Folder Rename Feature (Nov 2, 2025) - COMPLETED ✅
+- [x] Create backend API endpoint for renaming folders (renameCustomSubfolder)
+- [x] Add folder path validation to prevent invalid names
+- [x] Add edit icon next to folder names in FolderTreeView
+- [x] Create rename dialog with current name pre-filled
+- [x] Update folder name in database after rename
+- [x] Rename actual folder on file system (Z: drive)
+- [x] Refresh folder tree after successful rename
+- [x] Test rename functionality on custom subfolders
+- [x] Add error handling for rename failures

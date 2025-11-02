@@ -231,6 +231,40 @@ export const appRouter = router({
         
         return { success: true };
       }),
+    
+    renameCustomSubfolder: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('caseId' in val) || !('oldFolderPath' in val) || !('newFolderName' in val)) {
+          throw new Error('Invalid input: expected object with caseId, oldFolderPath, and newFolderName');
+        }
+        const input = val as { caseId: number; oldFolderPath: string; newFolderName: string };
+        return input;
+      })
+      .mutation(async ({ input }) => {
+        const { getCaseById } = await import("./db");
+        const { renameCustomSubfolder } = await import("./folderService");
+        
+        const caseData = await getCaseById(input.caseId);
+        if (!caseData) {
+          throw new Error('Case not found');
+        }
+        
+        const basePath = caseData.zDriveBasePath || 'Z:\\Shared drives\\Clients';
+        const clientName = `${caseData.lastName}, ${caseData.firstName}`;
+        
+        const result = await renameCustomSubfolder(
+          basePath,
+          clientName,
+          input.oldFolderPath,
+          input.newFolderName
+        );
+        
+        if (!result.success) {
+          throw new Error(result.error || 'Failed to rename subfolder');
+        }
+        
+        return { success: true, newPath: result.newPath };
+      }),
   }),
   
   settings: router({

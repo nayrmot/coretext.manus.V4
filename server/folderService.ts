@@ -364,3 +364,72 @@ export async function deleteCustomSubfolder(
     };
   }
 }
+
+/**
+ * Rename a custom subfolder in the case folder
+ */
+export async function renameCustomSubfolder(
+  basePath: string,
+  clientName: string,
+  oldFolderPath: string,
+  newFolderName: string
+): Promise<{ success: boolean; error?: string; newPath?: string }> {
+  const pathParts = oldFolderPath.split('/');
+  const clientFolderPath = path.join(basePath, clientName);
+  const oldFullPath = path.join(clientFolderPath, ...pathParts);
+
+  // Prevent renaming of standard folders
+  const standardFolders = new Set(ALL_CASE_FOLDERS);
+  if (standardFolders.has(oldFolderPath)) {
+    return {
+      success: false,
+      error: 'Cannot rename standard case folders',
+    };
+  }
+
+  // Sanitize new folder name
+  const sanitizedName = sanitizeFolderName(newFolderName);
+  if (!sanitizedName) {
+    return {
+      success: false,
+      error: 'Invalid folder name',
+    };
+  }
+
+  // Build new path (same parent directory, new name)
+  const parentParts = pathParts.slice(0, -1);
+  const newPathParts = [...parentParts, sanitizedName];
+  const newFullPath = path.join(clientFolderPath, ...newPathParts);
+  const newRelativePath = newPathParts.join('/');
+
+  try {
+    // Check if old folder exists
+    if (!fs.existsSync(oldFullPath)) {
+      return {
+        success: false,
+        error: 'Folder does not exist',
+      };
+    }
+
+    // Check if new folder name already exists
+    if (fs.existsSync(newFullPath)) {
+      return {
+        success: false,
+        error: 'A folder with this name already exists',
+      };
+    }
+
+    // Rename the folder
+    fs.renameSync(oldFullPath, newFullPath);
+    
+    return { 
+      success: true,
+      newPath: newRelativePath
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      error: error.message,
+    };
+  }
+}
