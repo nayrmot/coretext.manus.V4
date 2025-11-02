@@ -564,3 +564,94 @@ export async function deleteProvider(id: number): Promise<void> {
   
   await db.delete(providers).where(eq(providers.id, id));
 }
+
+// Suggested providers management functions
+import { suggestedProviders, SuggestedProvider, InsertSuggestedProvider } from "../drizzle/schema";
+
+export async function getSuggestedProvidersByCase(caseId: number): Promise<SuggestedProvider[]> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get suggested providers: database not available");
+    return [];
+  }
+  
+  // Get pending suggestions for this case, ordered by confidence (highest first)
+  const result = await db
+    .select()
+    .from(suggestedProviders)
+    .where(eq(suggestedProviders.caseId, caseId))
+    .orderBy(suggestedProviders.confidence);
+  
+  return result;
+}
+
+export async function acceptSuggestedProvider(suggestionId: number, userId: number): Promise<{ success: true; providerId: number }> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  // Get the suggestion
+  const suggestions = await db
+    .select()
+    .from(suggestedProviders)
+    .where(eq(suggestedProviders.id, suggestionId))
+    .limit(1);
+  
+  if (suggestions.length === 0) {
+    throw new Error("Suggestion not found");
+  }
+  
+  const suggestion = suggestions[0];
+  
+  if (suggestion.status !== 'pending') {
+    throw new Error("Suggestion has already been reviewed");
+  }
+  
+  // Create provider from suggestion
+  const providerResult = await db.insert(providers).values({
+    name: suggestion.providerName,
+    providerType: suggestion.providerType,
+    address: suggestion.contactInfo || null,
+    contactInfo: suggestion.contactInfo || null,
+    notes: suggestion.specialty 
+      ? `Specialty: ${suggestion.specialty}${suggestion.npiNumber ? ` | NPI: ${suggestion.npiNumber}` : ''}`
+      : suggestion.npiNumber 
+        ? `NPI: ${suggestion.npiNumber}`
+        : null,
+  });
+  
+  const providerId = Number(providerResult[0].insertId);
+  
+  // Update suggestion status
+  await db
+    .update(suggestedProviders)
+    .set({
+      status: 'accepted',
+      acceptedProviderId: providerId,
+      reviewedBy: userId,
+      reviewedAt: new Date(),
+    })
+    .where(eq(suggestedProviders.id, suggestionId));
+  
+  return { success: true, providerId };
+}
+
+export async function rejectSuggestedProvider(suggestionId: number, userId: number): Promise<{ success: true }> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  
+  // Update suggestion status
+  await db
+    .update(suggestedProviders)
+    .set({
+      status: 'rejected',
+      reviewedBy: userId,
+      reviewedAt: new Date(),
+    })
+    .where(eq(suggestedProviders.id, suggestionId));
+  
+  return { success: true };
+}

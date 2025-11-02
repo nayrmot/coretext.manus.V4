@@ -11,6 +11,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import FolderTreeView from "@/components/FolderTreeView";
 import CaseSettings from "./CaseSettings";
+import SuggestedProviders from "@/components/SuggestedProviders";
 
 export default function CaseDetail() {
   const params = useParams();
@@ -190,6 +191,7 @@ export default function CaseDetail() {
         <Tabs defaultValue="documents" className="space-y-4">
           <TabsList>
             <TabsTrigger value="documents">Documents</TabsTrigger>
+            <TabsTrigger value="providers">Suggested Providers</TabsTrigger>
             <TabsTrigger value="categories">Categories</TabsTrigger>
             <TabsTrigger value="folders">Folders</TabsTrigger>
             <TabsTrigger value="details">Case Details</TabsTrigger>
@@ -272,6 +274,10 @@ export default function CaseDetail() {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="providers" className="space-y-4">
+            <SuggestedProviders caseId={caseId!} />
           </TabsContent>
 
           <TabsContent value="categories" className="space-y-4">

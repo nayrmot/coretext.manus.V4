@@ -956,11 +956,11 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [x] Extract: physician names, specialties, facilities, NPI numbers, addresses
 - [x] Integrate provider extraction into document processing pipeline
 - [x] Save suggested providers to database after OCR/classification
-- [ ] Create backend API endpoints (getSuggestedProviders, acceptProvider, rejectProvider)
-- [ ] Build "Suggested Providers" UI component for case detail page
-- [ ] Add review interface with accept/reject buttons
-- [ ] Implement "Accept" action - creates provider in providers table
-- [ ] Implement "Reject" action - marks suggestion as rejected
-- [ ] Add bulk accept/reject functionality
-- [ ] Test extraction with sample medical records
-- [ ] Refine AI prompt based on extraction accuracy
+- [x] Create backend API endpoints (getSuggestedProviders, acceptProvider, rejectProvider)
+- [x] Build "Suggested Providers" UI component for case detail page
+- [x] Add review interface with accept/reject buttons
+- [x] Implement "Accept" action - creates provider in providers table
+- [x] Implement "Reject" action - marks suggestion as rejected
+- [ ] Add bulk accept/reject functionality (deferred - can add later if needed)
+- [ ] Test extraction with sample medical records (next)
+- [ ] Refine AI prompt based on extraction accuracy (next)

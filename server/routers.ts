@@ -794,6 +794,43 @@ export const appRouter = router({
         await deleteProvider(input.id);
         return { success: true };
       }),
+    
+    // AI-suggested providers endpoints
+    getSuggestions: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('caseId' in val)) {
+          throw new Error('Invalid input: expected object with caseId');
+        }
+        return val as { caseId: number };
+      })
+      .query(async ({ input }) => {
+        const { getSuggestedProvidersByCase } = await import("./db");
+        return await getSuggestedProvidersByCase(input.caseId);
+      }),
+    
+    acceptSuggestion: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('suggestionId' in val)) {
+          throw new Error('Invalid input: expected object with suggestionId');
+        }
+        return val as { suggestionId: number };
+      })
+      .mutation(async ({ input, ctx }) => {
+        const { acceptSuggestedProvider } = await import("./db");
+        return await acceptSuggestedProvider(input.suggestionId, ctx.user.id);
+      }),
+    
+    rejectSuggestion: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('suggestionId' in val)) {
+          throw new Error('Invalid input: expected object with suggestionId');
+        }
+        return val as { suggestionId: number };
+      })
+      .mutation(async ({ input, ctx }) => {
+        const { rejectSuggestedProvider } = await import("./db");
+        return await rejectSuggestedProvider(input.suggestionId, ctx.user.id);
+      }),
   }),
   
   auditLogs: router({
