@@ -646,3 +646,9 @@
 - [x] Only show FolderTreeView when a case is selected
 - [x] Test sidebar visibility on Folders page
 - [x] Verify folder structure only appears after case selection
+
+## Case Dropdown Blank Options Fix (Nov 2, 2025) - COMPLETED ✅
+- [x] Check case schema for correct property names
+- [x] Update Folders page dropdown to use correct case properties
+- [x] Update folder structure card title to use correct case properties
+- [x] Test dropdown shows case names correctly

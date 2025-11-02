@@ -55,7 +55,7 @@ export default function Folders() {
               <SelectContent>
                 {cases.map((c) => (
                   <SelectItem key={c.id} value={c.id.toString()}>
-                    {c.clientLastName}, {c.clientFirstName}
+                    {c.lastName}, {c.firstName}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -73,7 +73,7 @@ export default function Folders() {
         <Card>
           <CardHeader>
             <CardTitle>
-              Folder Structure: {selectedCase.clientLastName}, {selectedCase.clientFirstName}
+              Folder Structure: {selectedCase.lastName}, {selectedCase.firstName}
             </CardTitle>
             <CardDescription>
               Manage folders and subfolders for this case
@@ -82,7 +82,7 @@ export default function Folders() {
           <CardContent>
             <FolderTreeView 
               caseId={selectedCase.id} 
-              caseName={`${selectedCase.clientLastName}, ${selectedCase.clientFirstName}`}
+              caseName={`${selectedCase.lastName}, ${selectedCase.firstName}`}
             />
           </CardContent>
         </Card>
