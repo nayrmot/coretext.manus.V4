@@ -881,3 +881,24 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [ ] Add version count badges and discrepancy warnings
 - [ ] Test with multi-version scenarios (Cleveland Clinic example)
 - [ ] Update folderService to create provider subfolders
+
+
+## Multi-Version Document Tracking UI (Nov 2, 2025)
+- [x] Create Providers management page with table view
+- [x] Add provider create/edit dialog
+- [x] Add provider delete confirmation
+- [x] Add Providers menu item to sidebar navigation
+- [x] Add Providers route to App.tsx
+- [ ] Enhance upload dialog with provider dropdown
+- [ ] Add "Obtained By" field to upload dialog
+- [ ] Add "Source Type" dropdown (Bates, MRN, Claim, Email, etc.)
+- [ ] Add "Source Label" text field
+- [ ] Add "Production Set" field
+- [ ] Add "Obtained Date" and "Produced Date" fields
+- [ ] Update documents table to show Provider column
+- [ ] Update documents table to show Source Label column
+- [ ] Update documents table to show Version Number column
+- [ ] Add version indicator badges for duplicate documents
+- [ ] Create provider-based document organization view
+- [ ] Test complete upload workflow with provider selection
+- [ ] Test version tracking and duplicate detection

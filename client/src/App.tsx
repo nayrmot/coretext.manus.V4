@@ -15,6 +15,7 @@ import CaseDetail from "./pages/CaseDetail";
 import AuditLog from "./pages/AuditLog";
 import Profile from "./pages/Profile";
 import Folders from "./pages/Folders";
+import Providers from "./pages/Providers";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/cases/:id" component={CaseDetail} />
       <Route path={"/documents"} component={Documents} />
       <Route path={"/folders"} component={Folders} />
+      <Route path={"/providers"} component={Providers} />
       <Route path={"/queue"} component={Queue} />
       <Route path={"/email"} component={Email} />
       <Route path={"/users"} component={Users} />
