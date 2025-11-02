@@ -946,3 +946,21 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [x] Run seed script to populate providers table
 - [ ] Test provider dropdown in upload dialog shows all defaults (next)
 - [ ] Verify providers appear in filter dropdown (next)
+
+
+## AI Provider Extraction - Phase 2 (Nov 2, 2025)
+- [x] Design database schema for suggested providers (suggestedProviders table)
+- [x] Add fields: caseId, documentId, providerName, providerType, specialty, npiNumber, confidence, status (pending/accepted/rejected)
+- [x] Create AI prompt for provider extraction from medical documents
+- [x] Implement extractProvidersFromText() function using LLM
+- [x] Extract: physician names, specialties, facilities, NPI numbers, addresses
+- [x] Integrate provider extraction into document processing pipeline
+- [x] Save suggested providers to database after OCR/classification
+- [ ] Create backend API endpoints (getSuggestedProviders, acceptProvider, rejectProvider)
+- [ ] Build "Suggested Providers" UI component for case detail page
+- [ ] Add review interface with accept/reject buttons
+- [ ] Implement "Accept" action - creates provider in providers table
+- [ ] Implement "Reject" action - marks suggestion as rejected
+- [ ] Add bulk accept/reject functionality
+- [ ] Test extraction with sample medical records
+- [ ] Refine AI prompt based on extraction accuracy

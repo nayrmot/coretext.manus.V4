@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, tinyint } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, tinyint, float } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -287,3 +287,39 @@ export const customSubfolders = mysqlTable("customSubfolders", {
 
 export type CustomSubfolder = typeof customSubfolders.$inferSelect;
 export type InsertCustomSubfolder = typeof customSubfolders.$inferInsert;
+
+/**
+ * Suggested providers table - AI-extracted provider mentions from documents
+ * Users can review and accept/reject these suggestions
+ */
+export const suggestedProviders = mysqlTable("suggestedProviders", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Case this suggestion belongs to */
+  caseId: int("caseId").notNull(),
+  /** Document where provider was mentioned */
+  documentId: int("documentId").notNull(),
+  /** Provider name extracted by AI (e.g., 'Dr. Michael Chen', 'Cleveland Clinic Imaging') */
+  providerName: varchar("providerName", { length: 200 }).notNull(),
+  /** Type of provider (AI-determined) */
+  providerType: mysqlEnum("providerType", ["hospital", "insurance", "employer", "attorney", "other"]).notNull(),
+  /** Medical specialty if applicable (e.g., 'Orthopedic Surgery', 'Physical Therapy') */
+  specialty: varchar("specialty", { length: 200 }),
+  /** National Provider Identifier if found */
+  npiNumber: varchar("npiNumber", { length: 20 }),
+  /** Contact information extracted from document */
+  contactInfo: text("contactInfo"),
+  /** AI confidence score (0.0 to 1.0) */
+  confidence: float("confidence").notNull(),
+  /** Status of this suggestion */
+  status: mysqlEnum("status", ["pending", "accepted", "rejected"]).default("pending").notNull(),
+  /** If accepted, the ID of the created provider */
+  acceptedProviderId: int("acceptedProviderId"),
+  /** User who accepted/rejected this suggestion */
+  reviewedBy: int("reviewedBy"),
+  /** When the suggestion was reviewed */
+  reviewedAt: timestamp("reviewedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type SuggestedProvider = typeof suggestedProviders.$inferSelect;
+export type InsertSuggestedProvider = typeof suggestedProviders.$inferInsert;

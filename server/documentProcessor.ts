@@ -5,9 +5,10 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { invokeLLM } from './_core/llm';
 import { getDb } from './db';
-import { processingQueue, documents, documentCategories } from '../drizzle/schema';
+import { processingQueue, documents, documentCategories, suggestedProviders } from '../drizzle/schema';
 import { eq } from 'drizzle-orm';
 import { getFileOrganizationService } from './fileOrganizationService';
+import { extractProvidersFromText, deduplicateProviders } from './providerExtractionService';
 
 interface ProcessingResult {
   success: boolean;
@@ -417,6 +418,33 @@ export async function processDocument(queueItemId: number): Promise<ProcessingRe
     });
 
     const documentId = Number((result as any).insertId || (result as any)[0]?.insertId);
+
+    // Extract providers from document text using AI
+    try {
+      console.log(`[Provider Extraction] Starting extraction for document ${documentId}...`);
+      const extractedProviders = await extractProvidersFromText(extractedText, queueItem.filename);
+      const uniqueProviders = deduplicateProviders(extractedProviders);
+      
+      // Save suggested providers to database
+      for (const provider of uniqueProviders) {
+        await db.insert(suggestedProviders).values({
+          caseId: queueItem.caseId,
+          documentId: documentId,
+          providerName: provider.providerName,
+          providerType: provider.providerType,
+          specialty: provider.specialty || null,
+          npiNumber: provider.npiNumber || null,
+          contactInfo: provider.contactInfo || null,
+          confidence: provider.confidence,
+          status: 'pending',
+        });
+      }
+      
+      console.log(`[Provider Extraction] Saved ${uniqueProviders.length} suggested providers`);
+    } catch (error) {
+      console.error('[Provider Extraction] Failed to extract providers:', error);
+      // Don't fail the entire processing if provider extraction fails
+    }
 
     // Delete queue item after successful processing
     await db
