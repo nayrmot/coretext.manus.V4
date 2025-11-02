@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Pencil, Trash2, Building2, Shield, Briefcase, Scale, HelpCircle } from "lucide-react";
+import { Plus, Pencil, Trash2, Building2, Shield, Briefcase, Scale, HelpCircle, Search, X } from "lucide-react";
 import { toast } from "sonner";
 
 type ProviderType = "hospital" | "insurance" | "employer" | "attorney" | "other";
@@ -43,6 +43,7 @@ export default function Providers() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<any>(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const [formData, setFormData] = useState<ProviderFormData>({
     name: "",
     providerType: "hospital",
@@ -52,6 +53,20 @@ export default function Providers() {
   });
 
   const { data: providers = [], refetch } = trpc.providers.list.useQuery();
+  
+  // Filter providers by search query
+  const filteredProviders = useMemo(() => {
+    if (!searchQuery.trim()) return providers;
+    
+    const query = searchQuery.toLowerCase();
+    return providers.filter(provider => 
+      provider.name.toLowerCase().includes(query) ||
+      provider.providerType.toLowerCase().includes(query) ||
+      (provider.address && provider.address.toLowerCase().includes(query)) ||
+      (provider.contactInfo && provider.contactInfo.toLowerCase().includes(query)) ||
+      (provider.notes && provider.notes.toLowerCase().includes(query))
+    );
+  }, [providers, searchQuery]);
   const createMutation = trpc.providers.create.useMutation();
   const updateMutation = trpc.providers.update.useMutation();
   const deleteMutation = trpc.providers.delete.useMutation();
@@ -140,10 +155,29 @@ export default function Providers() {
 
         <Card>
           <CardHeader>
-            <CardTitle>All Providers</CardTitle>
+            <CardTitle>All Providers ({providers.length})</CardTitle>
             <CardDescription>
               Track document sources for multi-version document management
             </CardDescription>
+            {providers.length > 0 && (
+              <div className="relative mt-4">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search providers by name, type, address, or contact info..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 pr-9"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            )}
           </CardHeader>
           <CardContent>
             {providers.length === 0 ? (
@@ -169,7 +203,21 @@ export default function Providers() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {providers.map((provider: any) => {
+                  {filteredProviders.length === 0 && searchQuery ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center py-12">
+                        <Search className="h-12 w-12 mx-auto text-muted-foreground mb-3 opacity-50" />
+                        <p className="text-muted-foreground mb-2">No providers found matching "{searchQuery}"</p>
+                        <Button
+                          variant="link"
+                          onClick={() => setSearchQuery("")}
+                        >
+                          Clear search
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredProviders.map((provider: any) => {
                     const Icon = providerTypeIcons[provider.providerType as ProviderType];
                     return (
                       <TableRow key={provider.id}>
@@ -208,7 +256,8 @@ export default function Providers() {
                         </TableCell>
                       </TableRow>
                     );
-                  })}
+                  })
+                )}
                 </TableBody>
               </Table>
             )}

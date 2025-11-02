@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, XCircle, Loader2, Building2, FileText, Briefcase, Scale, HelpCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { CheckCircle2, XCircle, Loader2, Building2, FileText, Briefcase, Scale, HelpCircle, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import AddProviderDialog from "@/components/AddProviderDialog";
 
@@ -30,6 +31,7 @@ const PROVIDER_TYPE_LABELS = {
 export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) {
   const utils = trpc.useUtils();
   const [processingIds, setProcessingIds] = useState<Set<number>>(new Set());
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Fetch suggestions
   const { data: suggestions = [], isLoading } = trpc.providers.getSuggestions.useQuery({ caseId });
@@ -93,6 +95,19 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
 
   // Filter to show only pending suggestions
   const pendingSuggestions = suggestions.filter(s => s.status === 'pending');
+  
+  // Filter by search query
+  const filteredSuggestions = useMemo(() => {
+    if (!searchQuery.trim()) return pendingSuggestions;
+    
+    const query = searchQuery.toLowerCase();
+    return pendingSuggestions.filter(suggestion => 
+      suggestion.providerName.toLowerCase().includes(query) ||
+      suggestion.providerType.toLowerCase().includes(query) ||
+      (suggestion.specialty && suggestion.specialty.toLowerCase().includes(query)) ||
+      (suggestion.npiNumber && suggestion.npiNumber.includes(query))
+    );
+  }, [pendingSuggestions, searchQuery]);
 
   if (isLoading) {
     return (
@@ -145,7 +160,7 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
     <Card>
       <CardHeader>
         <div className="flex items-start justify-between">
-          <div>
+          <div className="flex-1">
             <CardTitle>AI-Suggested Providers ({pendingSuggestions.length})</CardTitle>
             <CardDescription>
               Review and accept providers detected from your documents
@@ -157,9 +172,42 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
             }} 
           />
         </div>
+        {pendingSuggestions.length > 0 && (
+          <div className="relative mt-4">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search providers by name, type, or specialty..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 pr-9"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        )}
       </CardHeader>
       <CardContent className="space-y-3">
-        {pendingSuggestions.map((suggestion) => {
+        {filteredSuggestions.length === 0 && searchQuery ? (
+          <div className="text-center py-8 text-muted-foreground">
+            <Search className="h-12 w-12 mx-auto mb-3 opacity-50" />
+            <p>No providers found matching "{searchQuery}"</p>
+            <Button
+              variant="link"
+              onClick={() => setSearchQuery("")}
+              className="mt-2"
+            >
+              Clear search
+            </Button>
+          </div>
+        ) : (
+          <>
+          {filteredSuggestions.map((suggestion) => {
           const Icon = PROVIDER_TYPE_ICONS[suggestion.providerType];
           const isProcessing = processingIds.has(suggestion.id);
           const confidencePercent = Math.round(suggestion.confidence * 100);
@@ -242,6 +290,8 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
             </div>
           );
         })}
+          </>
+        )}
       </CardContent>
     </Card>
   );
