@@ -852,3 +852,9 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [ ] Add validation and error handling
 - [ ] Test all settings updates
 - [ ] Mark Phase 2 as complete
+
+## Bates Configuration Display Fix (Nov 2, 2025) - COMPLETED ✅
+- [x] Update CaseSettings to query actual document count
+- [x] Display both "Total Documents" and "Total Pages" separately
+- [x] Fix misleading "Documents labeled so far" text
+- [x] Test with Wick, John case (2 documents, 7 pages)

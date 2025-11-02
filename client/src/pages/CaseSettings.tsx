@@ -20,6 +20,12 @@ export default function CaseSettings({ caseId }: CaseSettingsProps) {
   // Fetch case data
   const { data: caseData, isLoading } = trpc.cases.getById.useQuery({ id: caseId });
   
+  // Fetch documents to get accurate counts
+  const { data: documents } = trpc.documents.list.useQuery(
+    { caseId },
+    { enabled: !!caseId }
+  );
+  
   // Local state for form fields
   const [firstName, setFirstName] = useState(caseData?.firstName || "");
   const [lastName, setLastName] = useState(caseData?.lastName || "");
@@ -223,7 +229,7 @@ export default function CaseSettings({ caseId }: CaseSettingsProps) {
           
           <Separator />
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label>Current Bates Counter</Label>
               <div className="text-2xl font-mono font-bold">
@@ -237,10 +243,20 @@ export default function CaseSettings({ caseId }: CaseSettingsProps) {
             <div className="space-y-2">
               <Label>Total Documents</Label>
               <div className="text-2xl font-bold">
-                {caseData.currentBatesNumber - 1}
+                {documents?.length || 0}
               </div>
               <p className="text-sm text-muted-foreground">
-                Documents labeled so far
+                Documents processed
+              </p>
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Total Pages</Label>
+              <div className="text-2xl font-bold">
+                {documents?.reduce((sum, doc) => sum + (doc.document?.pageCount || 0), 0) || 0}
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Pages labeled (Bates used: {caseData.currentBatesNumber - 1})
               </p>
             </div>
           </div>
