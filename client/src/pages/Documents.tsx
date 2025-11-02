@@ -1264,6 +1264,19 @@ function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<Record<number, { status: 'pending' | 'uploading' | 'completed' | 'failed', progress: number, error?: string }>>({});
   const [isUploading, setIsUploading] = useState(false);
+  
+  // Multi-version tracking fields
+  const [providerId, setProviderId] = useState<string>("");
+  const [obtainedBy, setObtainedBy] = useState<string>("internal");
+  const [sourceType, setSourceType] = useState<string>("unlabeled");
+  const [sourceLabel, setSourceLabel] = useState<string>("");
+  const [productionSet, setProductionSet] = useState<string>("");
+  const [obtainedDate, setObtainedDate] = useState<string>("");
+  const [producedDate, setProducedDate] = useState<string>("");
+  const [applyOurBates, setApplyOurBates] = useState<boolean>(true);
+  
+  // Load providers list
+  const { data: providers } = trpc.providers.list.useQuery();
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -1326,6 +1339,16 @@ function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
         const formData = new FormData();
         formData.append('caseId', caseId.toString());
         formData.append('files', file);
+        
+        // Add multi-version tracking metadata
+        if (providerId) formData.append('providerId', providerId);
+        formData.append('obtainedBy', obtainedBy);
+        formData.append('sourceType', sourceType);
+        if (sourceLabel) formData.append('sourceLabel', sourceLabel);
+        if (productionSet) formData.append('productionSet', productionSet);
+        if (obtainedDate) formData.append('obtainedDate', obtainedDate);
+        if (producedDate) formData.append('producedDate', producedDate);
+        formData.append('applyOurBates', applyOurBates.toString());
 
         const response = await fetch('/api/upload', {
           method: 'POST',
@@ -1382,6 +1405,116 @@ function UploadDocumentsForm({ caseId, onSuccess }: UploadDocumentsFormProps) {
       </DialogHeader>
 
       <div className="space-y-4 py-4">
+        {/* Provider and Version Tracking Fields */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="provider">Provider (Optional)</Label>
+            <Select value={providerId} onValueChange={setProviderId}>
+              <SelectTrigger id="provider">
+                <SelectValue placeholder="Select provider" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">None</SelectItem>
+                {providers?.map((provider) => (
+                  <SelectItem key={provider.id} value={provider.id.toString()}>
+                    {provider.name} ({provider.providerType})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="obtainedBy">Obtained By</Label>
+            <Select value={obtainedBy} onValueChange={setObtainedBy}>
+              <SelectTrigger id="obtainedBy">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="internal">Internal (Our Documents)</SelectItem>
+                <SelectItem value="plaintiff">Plaintiff</SelectItem>
+                <SelectItem value="defendant">Defendant</SelectItem>
+                <SelectItem value="third_party">Third Party</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="sourceType">Source Label Type</Label>
+            <Select value={sourceType} onValueChange={setSourceType}>
+              <SelectTrigger id="sourceType">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="unlabeled">Unlabeled (Apply Our Bates)</SelectItem>
+                <SelectItem value="bates">Bates Number</SelectItem>
+                <SelectItem value="mrn">Medical Record Number (MRN)</SelectItem>
+                <SelectItem value="claim">Claim/Policy Number</SelectItem>
+                <SelectItem value="email">Email/Production ID</SelectItem>
+                <SelectItem value="page">Page Numbers</SelectItem>
+                <SelectItem value="date">Date Stamp</SelectItem>
+                <SelectItem value="filename">Original Filename</SelectItem>
+                <SelectItem value="custom">Custom Label</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="sourceLabel">Source Label (Optional)</Label>
+            <Input
+              id="sourceLabel"
+              value={sourceLabel}
+              onChange={(e) => setSourceLabel(e.target.value)}
+              placeholder="e.g., DEF-00001, MRN-123456"
+            />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-3 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="productionSet">Production Set (Optional)</Label>
+            <Input
+              id="productionSet"
+              value={productionSet}
+              onChange={(e) => setProductionSet(e.target.value)}
+              placeholder="e.g., Initial Production"
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="obtainedDate">Obtained Date (Optional)</Label>
+            <Input
+              id="obtainedDate"
+              type="date"
+              value={obtainedDate}
+              onChange={(e) => setObtainedDate(e.target.value)}
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="producedDate">Produced Date (Optional)</Label>
+            <Input
+              id="producedDate"
+              type="date"
+              value={producedDate}
+              onChange={(e) => setProducedDate(e.target.value)}
+            />
+          </div>
+        </div>
+        
+        <div className="flex items-center space-x-2">
+          <Checkbox
+            id="applyOurBates"
+            checked={applyOurBates}
+            onCheckedChange={(checked) => setApplyOurBates(checked as boolean)}
+          />
+          <Label htmlFor="applyOurBates" className="text-sm font-normal">
+            Apply our Bates labels (uncheck to preserve original labels)
+          </Label>
+        </div>
+        
         {/* Drag and Drop Area */}
         <div
           onDragOver={handleDragOver}

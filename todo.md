@@ -902,3 +902,20 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [ ] Create provider-based document organization view
 - [ ] Test complete upload workflow with provider selection
 - [ ] Test version tracking and duplicate detection
+
+
+## Upload Dialog Enhancement for Multi-Version Tracking (Nov 2, 2025)
+- [x] Add provider dropdown to upload dialog (populated from providers table)
+- [x] Add "Obtained By" dropdown (Internal/Plaintiff/Defendant/Third Party)
+- [x] Add "Source Type" dropdown (Bates Number/MRN/Claim Number/Email ID/Page Numbers/Date Stamp/Original Filename/Unlabeled/Custom)
+- [x] Add "Source Label" text input field
+- [x] Add "Production Set" text input field
+- [x] Add "Obtained Date" date picker
+- [x] Add "Produced Date" date picker
+- [x] Add "Apply Our Bates" checkbox
+- [x] Update upload backend to accept and save new metadata fields
+- [x] Add multi-version tracking columns to processingQueue table
+- [ ] Update document creation logic to handle provider and version info (during processing)
+- [ ] Update documents table display to show provider and source label columns
+- [ ] Test upload with provider selection
+- [ ] Test upload with different source types

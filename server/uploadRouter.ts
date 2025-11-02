@@ -64,7 +64,7 @@ const upload = multer({
 router.post('/upload', upload.array('files', 50), async (req, res) => {
   try {
     const files = req.files as Express.Multer.File[];
-    const { caseId } = req.body;
+    const { caseId, providerId, obtainedBy, sourceType, sourceLabel, productionSet, obtainedDate, producedDate, applyOurBates } = req.body;
     
     if (!files || files.length === 0) {
       return res.status(400).json({ error: 'No files uploaded' });
@@ -90,6 +90,15 @@ router.post('/upload', upload.array('files', 50), async (req, res) => {
           tempPath: file.path,
           source: 'manual_upload',
           status: 'pending',
+          // Multi-version tracking metadata
+          providerId: providerId && providerId !== 'none' ? parseInt(providerId) : null,
+          obtainedBy: obtainedBy || 'internal',
+          sourceType: sourceType || 'unlabeled',
+          sourceLabel: sourceLabel || null,
+          productionSet: productionSet || null,
+          obtainedDate: obtainedDate ? new Date(obtainedDate) : null,
+          producedDate: producedDate ? new Date(producedDate) : null,
+          applyOurBates: applyOurBates === 'true' || applyOurBates === true,
         });
         
         queuedFiles.push({

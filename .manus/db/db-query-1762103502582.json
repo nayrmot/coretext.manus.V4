@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE processingQueue\nADD COLUMN providerId INT NULL,\nADD COLUMN obtainedBy VARCHAR(50) DEFAULT 'internal',\nADD COLUMN sourceType VARCHAR(50) DEFAULT 'unlabeled',\nADD COLUMN sourceLabel VARCHAR(255) NULL,\nADD COLUMN productionSet VARCHAR(255) NULL,\nADD COLUMN obtainedDate DATE NULL,\nADD COLUMN producedDate DATE NULL,\nADD COLUMN applyOurBates BOOLEAN DEFAULT TRUE;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute ALTER TABLE processingQueue\nADD COLUMN providerId INT NULL,\nADD COLUMN obtainedBy VARCHAR(50) DEFAULT 'internal',\nADD COLUMN sourceType VARCHAR(50) DEFAULT 'unlabeled',\nADD COLUMN sourceLabel VARCHAR(255) NULL,\nADD COLUMN productionSet VARCHAR(255) NULL,\nADD COLUMN obtainedDate DATE NULL,\nADD COLUMN producedDate DATE NULL,\nADD COLUMN applyOurBates BOOLEAN DEFAULT TRUE;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2156
+}
