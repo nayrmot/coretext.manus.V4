@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE IF NOT EXISTS providers (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  name VARCHAR(200) NOT NULL,\n  providerType ENUM('hospital', 'insurance', 'employer', 'attorney', 'other') NOT NULL,\n  address TEXT,\n  contactInfo TEXT,\n  notes TEXT,\n  createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n)",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute CREATE TABLE IF NOT EXISTS providers (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  name VARCHAR(200) NOT NULL,\n  providerType ENUM('hospital', 'insurance', 'employer', 'attorney', 'other') NOT NULL,\n  address TEXT,\n  contactInfo TEXT,\n  notes TEXT,\n  createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n)",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1067
+}

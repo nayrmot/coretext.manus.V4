@@ -841,20 +841,41 @@ To build toward AI review functionality, I recommend implementing in this order:
 - All features designed to support the core goal: AI-assisted document review with Bates-level precision
 
 
-## Phase 2 Completion - Case Settings Page (Nov 2, 2025)
-- [ ] Create Case Settings tab in case detail page
-- [ ] Add case information editing section (name, case number, status)
-- [ ] Add Bates configuration section (prefix, current counter)
-- [ ] Add folder configuration section (Z: drive path, Google Drive ID)
-- [ ] Add document categories management section
-- [ ] Add case team assignments section
-- [ ] Create backend API endpoints for updating case settings
-- [ ] Add validation and error handling
-- [ ] Test all settings updates
-- [ ] Mark Phase 2 as complete
+## Phase 2 Completion - Case Settings Page (Nov 2, 2025) - COMPLETED ✅
+- [x] Create Case Settings tab in case detail page
+- [x] Add case information editing section (name, case number, status)
+- [x] Add Bates configuration section (prefix, current counter)
+- [x] Add folder configuration section (Z: drive path, Google Drive ID)
+- [ ] Add document categories management section (deferred - categories already managed in Categories tab)
+- [ ] Add case team assignments section (placeholder added - full implementation deferred)
+- [x] Create backend API endpoints for updating case settings
+- [x] Add validation and error handling
+- [x] Test all settings updates
+- [x] Mark Phase 2 as complete
 
 ## Bates Configuration Display Fix (Nov 2, 2025) - COMPLETED ✅
 - [x] Update CaseSettings to query actual document count
 - [x] Display both "Total Documents" and "Total Pages" separately
 - [x] Fix misleading "Documents labeled so far" text
 - [x] Test with Wick, John case (2 documents, 7 pages)
+
+
+## Multi-Version Document Tracking Implementation (Nov 2, 2025)
+- [x] Create providers table in database schema
+- [x] Add version tracking fields to documents table (providerId, documentGroupId, versionNumber, obtainedBy, obtainedDate, producedDate, isDuplicate, primaryVersionId)
+- [x] Create customSubfolders table in database schema
+- [ ] Create provider management backend API (CRUD operations)
+- [ ] Build provider management UI page
+- [ ] Update upload dialog with provider selection
+- [ ] Add "Obtained By" field (Plaintiff/Defendant/Direct/Third Party)
+- [ ] Add obtained date and produced date fields
+- [ ] Implement duplicate detection logic
+- [ ] Create version linking functionality
+- [ ] Update folder organization to use provider-centric structure (Option 2)
+- [ ] Update file naming to include version indicators
+- [ ] Modify documents table to show grouped versions
+- [ ] Add version comparison view
+- [ ] Implement provider-based search and filters
+- [ ] Add version count badges and discrepancy warnings
+- [ ] Test with multi-version scenarios (Cleveland Clinic example)
+- [ ] Update folderService to create provider subfolders

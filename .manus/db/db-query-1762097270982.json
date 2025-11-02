@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE documents \nADD COLUMN IF NOT EXISTS providerId INT,\nADD COLUMN IF NOT EXISTS documentGroupId VARCHAR(100),\nADD COLUMN IF NOT EXISTS versionNumber INT DEFAULT 1 NOT NULL,\nADD COLUMN IF NOT EXISTS obtainedBy ENUM('plaintiff', 'defendant', 'direct', 'third_party'),\nADD COLUMN IF NOT EXISTS obtainedDate TIMESTAMP NULL,\nADD COLUMN IF NOT EXISTS producedDate TIMESTAMP NULL,\nADD COLUMN IF NOT EXISTS sourceType VARCHAR(50),\nADD COLUMN IF NOT EXISTS sourceLabel VARCHAR(200),\nADD COLUMN IF NOT EXISTS productionSet VARCHAR(255),\nADD COLUMN IF NOT EXISTS isDuplicate INT DEFAULT 0 NOT NULL,\nADD COLUMN IF NOT EXISTS primaryVersionId INT",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3KJNBsaWWyT16VV.root --database JFA7MAy5NjWE6K2GGtmmA9 --execute ALTER TABLE documents \nADD COLUMN IF NOT EXISTS providerId INT,\nADD COLUMN IF NOT EXISTS documentGroupId VARCHAR(100),\nADD COLUMN IF NOT EXISTS versionNumber INT DEFAULT 1 NOT NULL,\nADD COLUMN IF NOT EXISTS obtainedBy ENUM('plaintiff', 'defendant', 'direct', 'third_party'),\nADD COLUMN IF NOT EXISTS obtainedDate TIMESTAMP NULL,\nADD COLUMN IF NOT EXISTS producedDate TIMESTAMP NULL,\nADD COLUMN IF NOT EXISTS sourceType VARCHAR(50),\nADD COLUMN IF NOT EXISTS sourceLabel VARCHAR(200),\nADD COLUMN IF NOT EXISTS productionSet VARCHAR(255),\nADD COLUMN IF NOT EXISTS isDuplicate INT DEFAULT 0 NOT NULL,\nADD COLUMN IF NOT EXISTS primaryVersionId INT",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2911
+}

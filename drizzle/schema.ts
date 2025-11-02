@@ -135,6 +135,30 @@ export const documents = mysqlTable("documents", {
   processedBy: int("processedBy"),
   processedAt: timestamp("processedAt").defaultNow().notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
+  
+  // Multi-version tracking fields
+  /** Provider ID (hospital, insurance, etc.) */
+  providerId: int("providerId"),
+  /** Document group ID - links versions of the same logical document */
+  documentGroupId: varchar("documentGroupId", { length: 100 }),
+  /** Version number (1, 2, 3...) */
+  versionNumber: int("versionNumber").default(1).notNull(),
+  /** Who obtained this document */
+  obtainedBy: mysqlEnum("obtainedBy", ["plaintiff", "defendant", "direct", "third_party"]),
+  /** When the document was obtained */
+  obtainedDate: timestamp("obtainedDate"),
+  /** When the document was produced in discovery */
+  producedDate: timestamp("producedDate"),
+  /** Source label type (bates, mrn, claim, etc.) */
+  sourceType: varchar("sourceType", { length: 50 }),
+  /** Source label value (e.g., 'DEF-00001', 'MRN-123456') */
+  sourceLabel: varchar("sourceLabel", { length: 200 }),
+  /** Production set name */
+  productionSet: varchar("productionSet", { length: 255 }),
+  /** Whether this is a duplicate of another version */
+  isDuplicate: int("isDuplicate").default(0).notNull(),
+  /** ID of the primary version if this is a duplicate */
+  primaryVersionId: int("primaryVersionId"),
 });
 
 export type Document = typeof documents.$inferSelect;
@@ -223,3 +247,43 @@ export const roleChangeAudits = mysqlTable("roleChangeAudits", {
 
 export type RoleChangeAudit = typeof roleChangeAudits.$inferSelect;
 export type InsertRoleChangeAudit = typeof roleChangeAudits.$inferInsert;
+
+/**
+ * Providers table - tracks medical providers, insurance companies, employers, etc.
+ */
+export const providers = mysqlTable("providers", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Provider name (e.g., 'Cleveland Clinic', 'Allstate Insurance') */
+  name: varchar("name", { length: 200 }).notNull(),
+  /** Type of provider */
+  providerType: mysqlEnum("providerType", ["hospital", "insurance", "employer", "attorney", "other"]).notNull(),
+  /** Full address */
+  address: text("address"),
+  /** Contact information (phone, email, etc.) */
+  contactInfo: text("contactInfo"),
+  /** Additional notes */
+  notes: text("notes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Provider = typeof providers.$inferSelect;
+export type InsertProvider = typeof providers.$inferInsert;
+
+/**
+ * Custom subfolders table - tracks user-created subfolders within case folders
+ */
+export const customSubfolders = mysqlTable("customSubfolders", {
+  id: int("id").autoincrement().primaryKey(),
+  caseId: int("caseId").notNull(),
+  /** Parent folder path (e.g., 'Trial', 'Communications') */
+  parentFolder: varchar("parentFolder", { length: 255 }).notNull(),
+  /** Subfolder name */
+  folderName: varchar("folderName", { length: 255 }).notNull(),
+  /** Full folder path relative to case root */
+  folderPath: text("folderPath").notNull(),
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type CustomSubfolder = typeof customSubfolders.$inferSelect;
+export type InsertCustomSubfolder = typeof customSubfolders.$inferInsert;
