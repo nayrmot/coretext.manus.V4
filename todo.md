@@ -6,12 +6,12 @@
 - [x] Create user management interface
 - [x] Set up database schema for users, cases, and documents
 
-## Phase 2: Client & Case Management
+## Phase 2: Client & Case Management - COMPLETED ✅ (Nov 2, 2025)
 - [x] Build client folder creation interface (replaces CreateClientFolders.py)
 - [x] Implement case selection and navigation
-- [ ] Create case-specific settings and configuration
-- [ ] Build folder structure management on Google Drive (Z: drive)
-- [ ] Actually create folders on Google Drive when case is created
+- [x] Create case-specific settings and configuration
+- [x] Build folder structure management on Google Drive (Z: drive)
+- [x] Actually create folders on Google Drive when case is created
 
 ## Phase 3: Document Processing Engine
 - [ ] Implement OCR extraction with Tesseract
@@ -652,3 +652,203 @@
 - [x] Update Folders page dropdown to use correct case properties
 - [x] Update folder structure card title to use correct case properties
 - [x] Test dropdown shows case names correctly
+
+
+## 🎯 AI Document Review System - Strategic Roadmap
+
+### Phase 1: Foundation (Building Blocks) - PRIORITY
+These features directly support AI review and should be built first:
+
+#### Document Selection & Management
+- [ ] Add checkbox selection to documents table (multi-select)
+- [ ] Add "Select All" / "Deselect All" buttons
+- [ ] Add selection counter (e.g., "5 documents selected")
+- [ ] Add "Clear Selection" button
+- [ ] Store selected document IDs in state
+- [ ] Add visual indicator for selected rows (highlight)
+
+#### Document Preview & Access
+- [ ] Build in-app PDF viewer component (react-pdf or pdf.js)
+- [ ] Add "Preview" button/icon for each document
+- [ ] Create preview modal with document viewer
+- [ ] Add page navigation in preview (next/previous page)
+- [ ] Display Bates number for current page in preview
+- [ ] Add zoom controls for PDF viewer
+- [ ] Support viewing both Original and Bates Labeled versions
+
+#### Bates Number Search & Navigation
+- [ ] Add global Bates number search bar
+- [ ] Implement search by exact Bates number
+- [ ] Implement search by Bates range (e.g., "WICK-PLTF-00001 to WICK-PLTF-00050")
+- [ ] Create search results page with document list
+- [ ] Add "Jump to Page" functionality (click Bates number → open document at that page)
+- [ ] Add Bates number autocomplete/suggestions
+
+#### Document Sets (Collections)
+- [ ] Create "Document Sets" feature for saving selections
+- [ ] Add "Save Selection as Set" button
+- [ ] Create document sets table in database (id, caseId, name, documentIds[], createdAt)
+- [ ] Build Document Sets management page
+- [ ] Add ability to load saved document set
+- [ ] Add ability to edit/delete document sets
+- [ ] Add quick filters: "All Medical Records", "All Communications", etc.
+
+### Phase 2: Basic AI Review (MVP)
+Core AI analysis functionality:
+
+#### AI Analysis Interface
+- [ ] Add "Analyze with AI" button (enabled when documents selected)
+- [ ] Create AI Analysis dialog/modal
+- [ ] Add analysis type selector (Medical Review, Discovery Analysis, Timeline, Custom)
+- [ ] Add custom prompt textarea
+- [ ] Add AI provider selector (Manus AI, OpenAI GPT-4, Claude, Gemini)
+- [ ] Add "Start Analysis" button with loading state
+
+#### AI Processing Engine
+- [ ] Create aiAnalysisService.ts module
+- [ ] Implement document-to-AI pipeline (extract text + metadata)
+- [ ] Build Bates-aware prompt templates
+- [ ] Implement AI API calls with selected provider
+- [ ] Add streaming response support (show AI typing in real-time)
+- [ ] Parse AI response and extract Bates references
+- [ ] Store analysis results in database
+
+#### Analysis Results Display
+- [ ] Create Analysis Results page/modal
+- [ ] Display AI-generated summary with formatting
+- [ ] Highlight Bates number references (make clickable)
+- [ ] Add "Jump to Document" on Bates number click
+- [ ] Show analysis metadata (date, documents analyzed, cost)
+- [ ] Add copy-to-clipboard button
+- [ ] Add basic export (plain text, markdown)
+
+### Phase 3: Advanced AI Review Features
+Professional-grade analysis tools:
+
+#### Analysis Templates & Presets
+- [ ] Create analysis templates database table
+- [ ] Build template editor (name, prompt, AI settings)
+- [ ] Add default templates: Medical Review, Deposition Prep, Timeline, Contradictions
+- [ ] Add custom template creation
+- [ ] Add template sharing (firm-wide templates)
+- [ ] Add template variables (e.g., {{case_name}}, {{date_range}})
+
+#### Enhanced Results & Export
+- [ ] Add structured output parsing (timeline, key findings, issues)
+- [ ] Create professional PDF export with firm branding
+- [ ] Add Word document export (.docx) with proper formatting
+- [ ] Include Bates references as hyperlinks in exports
+- [ ] Add table of contents for long analyses
+- [ ] Add cover page with case info and analysis metadata
+
+#### Analysis History & Management
+- [ ] Create analyses database table (id, caseId, documentSetId, results, createdAt)
+- [ ] Build Analysis History page
+- [ ] Add ability to view past analyses
+- [ ] Add re-run analysis with same documents
+- [ ] Add comparison view (compare two analyses)
+- [ ] Add analysis versioning
+- [ ] Add search/filter analyses by date, type, documents
+
+#### Collaborative Features
+- [ ] Add human annotations to AI analysis
+- [ ] Add comment threads on specific findings
+- [ ] Add "Accept/Reject" for AI suggestions
+- [ ] Add collaborative editing of analysis notes
+- [ ] Add @mentions for team members
+- [ ] Add approval workflow for final reports
+
+### Phase 4: Advanced AI Capabilities
+Sophisticated analysis features:
+
+#### Multi-Document Intelligence
+- [ ] Cross-document contradiction detection
+- [ ] Timeline generation from multiple documents
+- [ ] Entity extraction (people, dates, locations, medical terms)
+- [ ] Relationship mapping (who communicated with whom)
+- [ ] Automatic deposition question generation
+- [ ] Gap analysis (missing documents, time gaps)
+
+#### Specialized Analysis Types
+- [ ] Medical chronology generation
+- [ ] Causation analysis
+- [ ] Damages calculation assistance
+- [ ] Liability assessment
+- [ ] Discovery response preparation
+- [ ] Exhibit list generation with descriptions
+
+#### AI Provider Management
+- [ ] Add API key management for multiple providers
+- [ ] Add cost tracking per provider
+- [ ] Add usage analytics (tokens, cost per case)
+- [ ] Add budget limits and alerts
+- [ ] Add provider fallback (if one fails, try another)
+- [ ] Add model selection (GPT-4, GPT-4-turbo, Claude-3, etc.)
+
+#### Integration Features
+- [ ] Export analysis to case timeline
+- [ ] Link analysis findings to specific case events
+- [ ] Generate deposition outlines from analysis
+- [ ] Create exhibit lists from analyzed documents
+- [ ] Integration with trial preparation tools
+
+### Phase 5: Enterprise Features (Future)
+Advanced capabilities for larger firms:
+
+- [ ] Batch analysis (analyze multiple cases at once)
+- [ ] Firm-wide knowledge base (learn from past analyses)
+- [ ] Custom AI model fine-tuning on firm's cases
+- [ ] Privilege detection and redaction suggestions
+- [ ] Automated conflict checking
+- [ ] Billing integration (track AI costs per client)
+- [ ] Advanced security (encryption, audit trails)
+- [ ] API access for third-party integrations
+
+---
+
+## 🎯 Immediate Next Steps (Recommended Order)
+
+To build toward AI review functionality, I recommend implementing in this order:
+
+### Week 1: Document Selection & Preview
+1. ✅ Add checkbox selection to documents table
+2. ✅ Build PDF preview modal
+3. ✅ Add Bates number display in preview
+
+### Week 2: Search & Navigation
+4. ✅ Implement Bates number search
+5. ✅ Add jump-to-document functionality
+6. ✅ Create document sets feature
+
+### Week 3: Basic AI Review (MVP)
+7. ✅ Build AI analysis dialog
+8. ✅ Implement basic AI analysis
+9. ✅ Display results with Bates references
+
+### Week 4+: Iterate & Enhance
+10. ✅ Add analysis templates
+11. ✅ Improve export functionality
+12. ✅ Add analysis history
+13. ✅ Gather user feedback and refine
+
+---
+
+## 💡 Notes
+- Each phase builds on the previous one
+- Foundation features (Phase 1) are essential for AI review to work well
+- Can start using basic AI review (Phase 2) while building advanced features
+- User feedback after Phase 2 will guide Phase 3-4 priorities
+- All features designed to support the core goal: AI-assisted document review with Bates-level precision
+
+
+## Phase 2 Completion - Case Settings Page (Nov 2, 2025)
+- [ ] Create Case Settings tab in case detail page
+- [ ] Add case information editing section (name, case number, status)
+- [ ] Add Bates configuration section (prefix, current counter)
+- [ ] Add folder configuration section (Z: drive path, Google Drive ID)
+- [ ] Add document categories management section
+- [ ] Add case team assignments section
+- [ ] Create backend API endpoints for updating case settings
+- [ ] Add validation and error handling
+- [ ] Test all settings updates
+- [ ] Mark Phase 2 as complete

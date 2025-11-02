@@ -5,11 +5,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { trpc } from "@/lib/trpc";
-import { ArrowLeft, Download, Eye, FileText, FolderOpen, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Download, Eye, FileText, FolderOpen, Trash2, Upload, Settings } from "lucide-react";
 import { useParams, useLocation } from "wouter";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import FolderTreeView from "@/components/FolderTreeView";
+import CaseSettings from "./CaseSettings";
 
 export default function CaseDetail() {
   const params = useParams();
@@ -192,6 +193,7 @@ export default function CaseDetail() {
             <TabsTrigger value="categories">Categories</TabsTrigger>
             <TabsTrigger value="folders">Folders</TabsTrigger>
             <TabsTrigger value="details">Case Details</TabsTrigger>
+            <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
 
           <TabsContent value="documents" className="space-y-4">
@@ -352,6 +354,10 @@ export default function CaseDetail() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+          
+          <TabsContent value="settings">
+            <CaseSettings caseId={caseId!} />
           </TabsContent>
         </Tabs>
       </div>

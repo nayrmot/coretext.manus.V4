@@ -147,6 +147,60 @@ export const appRouter = router({
         };
       }),
     
+    update: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val !== 'object' || val === null || !('id' in val)) {
+          throw new Error('Invalid input: expected object with id');
+        }
+        return val as {
+          id: number;
+          firstName?: string;
+          lastName?: string;
+          isEstate?: number;
+          caseNumber?: string;
+          status?: 'active' | 'archived' | 'closed';
+          batesPrefix?: string;
+          zDriveBasePath?: string;
+          driveFolderId?: string;
+        };
+      })
+      .mutation(async ({ input }) => {
+        const { updateCase } = await import("./db");
+        
+        // Build update object with only provided fields
+        const updateData: any = {};
+        
+        if (input.firstName !== undefined) updateData.firstName = input.firstName;
+        if (input.lastName !== undefined) updateData.lastName = input.lastName;
+        if (input.isEstate !== undefined) updateData.isEstate = input.isEstate;
+        if (input.caseNumber !== undefined) updateData.caseNumber = input.caseNumber;
+        if (input.status !== undefined) updateData.status = input.status;
+        if (input.batesPrefix !== undefined) updateData.batesPrefix = input.batesPrefix;
+        if (input.zDriveBasePath !== undefined) updateData.zDriveBasePath = input.zDriveBasePath;
+        if (input.driveFolderId !== undefined) updateData.driveFolderId = input.driveFolderId;
+        
+        // Update clientName if first/last name changed
+        if (input.firstName !== undefined || input.lastName !== undefined || input.isEstate !== undefined) {
+          const { getCaseById } = await import("./db");
+          const currentCase = await getCaseById(input.id);
+          if (currentCase) {
+            const firstName = input.firstName ?? currentCase.firstName;
+            const lastName = input.lastName ?? currentCase.lastName;
+            const isEstate = input.isEstate ?? currentCase.isEstate;
+            
+            updateData.clientName = isEstate
+              ? `Estate of ${firstName} ${lastName}`
+              : `${lastName}, ${firstName}`;
+          }
+        }
+        
+        await updateCase(input.id, updateData);
+        
+        // Return updated case
+        const { getCaseById } = await import("./db");
+        return await getCaseById(input.id);
+      }),
+    
     createCustomSubfolder: protectedProcedure
       .input((val: unknown) => {
         if (typeof val !== 'object' || val === null || !('caseId' in val) || !('folderPath' in val)) {
