@@ -639,3 +639,10 @@
 - [x] Refresh folder tree after successful rename
 - [x] Test rename functionality on custom subfolders
 - [x] Add error handling for rename failures
+
+## Folders Page Bug Fixes (Nov 2, 2025) - COMPLETED ✅
+- [x] Wrap Folders page in DashboardLayout to fix missing sidebar
+- [x] Hide folder structure card when no case is selected
+- [x] Only show FolderTreeView when a case is selected
+- [x] Test sidebar visibility on Folders page
+- [x] Verify folder structure only appears after case selection

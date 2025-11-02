@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import FolderTreeView from "@/components/FolderTreeView";
+import DashboardLayout from "@/components/DashboardLayout";
 
 export default function Folders() {
   const [selectedCaseId, setSelectedCaseId] = useState<number | null>(null);
@@ -17,14 +18,10 @@ export default function Folders() {
   // Fetch all cases for the selector
   const { data: cases, isLoading: casesLoading } = trpc.cases.list.useQuery();
 
-  // Auto-select first case if none selected
-  if (cases && cases.length > 0 && !selectedCaseId) {
-    setSelectedCaseId(cases[0].id);
-  }
-
   const selectedCase = cases?.find(c => c.id === selectedCaseId);
 
   return (
+    <DashboardLayout>
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Folders</h1>
@@ -83,10 +80,14 @@ export default function Folders() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <FolderTreeView caseId={selectedCase.id} />
+            <FolderTreeView 
+              caseId={selectedCase.id} 
+              caseName={`${selectedCase.clientLastName}, ${selectedCase.clientFirstName}`}
+            />
           </CardContent>
         </Card>
       )}
     </div>
+    </DashboardLayout>
   );
 }
