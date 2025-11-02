@@ -983,3 +983,13 @@ To build toward AI review functionality, I recommend implementing in this order:
 - [x] Add search icon and clear button to search inputs
 - [x] Show "No results found" message when search returns empty
 - [ ] Test search with various queries (ready for testing)
+
+
+## Provider Sorting Functionality (Nov 2, 2025)
+- [x] Add sort dropdown to SuggestedProviders component
+- [x] Implement sorting by name (A-Z, Z-A), confidence (high to low), type, specialty
+- [x] Add sort dropdown to Providers page
+- [x] Implement sorting by name (A-Z, Z-A), type, address
+- [x] Persist sort selection in component state
+- [x] Combine search and sort functionality
+- [ ] Test sorting with various criteria (ready for testing)

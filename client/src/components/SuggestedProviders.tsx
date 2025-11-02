@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { CheckCircle2, XCircle, Loader2, Building2, FileText, Briefcase, Scale, HelpCircle, Search, X } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CheckCircle2, XCircle, Loader2, Building2, FileText, Briefcase, Scale, HelpCircle, Search, X, ArrowUpDown } from "lucide-react";
 import { toast } from "sonner";
 import AddProviderDialog from "@/components/AddProviderDialog";
 
@@ -32,6 +33,7 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
   const utils = trpc.useUtils();
   const [processingIds, setProcessingIds] = useState<Set<number>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"name-asc" | "name-desc" | "confidence-desc" | "type" | "specialty">("confidence-desc");
 
   // Fetch suggestions
   const { data: suggestions = [], isLoading } = trpc.providers.getSuggestions.useQuery({ caseId });
@@ -108,6 +110,30 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
       (suggestion.npiNumber && suggestion.npiNumber.includes(query))
     );
   }, [pendingSuggestions, searchQuery]);
+  
+  // Sort filtered suggestions
+  const sortedSuggestions = useMemo(() => {
+    const sorted = [...filteredSuggestions];
+    
+    switch (sortBy) {
+      case "name-asc":
+        return sorted.sort((a, b) => a.providerName.localeCompare(b.providerName));
+      case "name-desc":
+        return sorted.sort((a, b) => b.providerName.localeCompare(a.providerName));
+      case "confidence-desc":
+        return sorted.sort((a, b) => b.confidence - a.confidence);
+      case "type":
+        return sorted.sort((a, b) => a.providerType.localeCompare(b.providerType));
+      case "specialty":
+        return sorted.sort((a, b) => {
+          const aSpec = a.specialty || "";
+          const bSpec = b.specialty || "";
+          return aSpec.localeCompare(bSpec);
+        });
+      default:
+        return sorted;
+    }
+  }, [filteredSuggestions, sortBy]);
 
   if (isLoading) {
     return (
@@ -173,27 +199,44 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
           />
         </div>
         {pendingSuggestions.length > 0 && (
-          <div className="relative mt-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search providers by name, type, or specialty..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-9"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
+          <div className="space-y-3 mt-4">
+            <div className="flex gap-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search providers by name, type, or specialty..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9 pr-9"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+                <SelectTrigger className="w-[200px]">
+                  <ArrowUpDown className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="confidence-desc">Confidence (High)</SelectItem>
+                  <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+                  <SelectItem value="name-desc">Name (Z-A)</SelectItem>
+                  <SelectItem value="type">Type</SelectItem>
+                  <SelectItem value="specialty">Specialty</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         )}
       </CardHeader>
       <CardContent className="space-y-3">
-        {filteredSuggestions.length === 0 && searchQuery ? (
+        {sortedSuggestions.length === 0 && searchQuery ? (
           <div className="text-center py-8 text-muted-foreground">
             <Search className="h-12 w-12 mx-auto mb-3 opacity-50" />
             <p>No providers found matching "{searchQuery}"</p>
@@ -207,7 +250,7 @@ export default function SuggestedProviders({ caseId }: SuggestedProvidersProps) 
           </div>
         ) : (
           <>
-          {filteredSuggestions.map((suggestion) => {
+          {sortedSuggestions.map((suggestion) => {
           const Icon = PROVIDER_TYPE_ICONS[suggestion.providerType];
           const isProcessing = processingIds.has(suggestion.id);
           const confidencePercent = Math.round(suggestion.confidence * 100);

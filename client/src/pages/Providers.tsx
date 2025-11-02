@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Pencil, Trash2, Building2, Shield, Briefcase, Scale, HelpCircle, Search, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Building2, Shield, Briefcase, Scale, HelpCircle, Search, X, ArrowUpDown } from "lucide-react";
 import { toast } from "sonner";
 
 type ProviderType = "hospital" | "insurance" | "employer" | "attorney" | "other";
@@ -44,6 +44,7 @@ export default function Providers() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"name-asc" | "name-desc" | "type" | "address">("name-asc");
   const [formData, setFormData] = useState<ProviderFormData>({
     name: "",
     providerType: "hospital",
@@ -67,6 +68,28 @@ export default function Providers() {
       (provider.notes && provider.notes.toLowerCase().includes(query))
     );
   }, [providers, searchQuery]);
+  
+  // Sort filtered providers
+  const sortedProviders = useMemo(() => {
+    const sorted = [...filteredProviders];
+    
+    switch (sortBy) {
+      case "name-asc":
+        return sorted.sort((a, b) => a.name.localeCompare(b.name));
+      case "name-desc":
+        return sorted.sort((a, b) => b.name.localeCompare(a.name));
+      case "type":
+        return sorted.sort((a, b) => a.providerType.localeCompare(b.providerType));
+      case "address":
+        return sorted.sort((a, b) => {
+          const aAddr = a.address || "";
+          const bAddr = b.address || "";
+          return aAddr.localeCompare(bAddr);
+        });
+      default:
+        return sorted;
+    }
+  }, [filteredProviders, sortBy]);
   const createMutation = trpc.providers.create.useMutation();
   const updateMutation = trpc.providers.update.useMutation();
   const deleteMutation = trpc.providers.delete.useMutation();
@@ -160,22 +183,36 @@ export default function Providers() {
               Track document sources for multi-version document management
             </CardDescription>
             {providers.length > 0 && (
-              <div className="relative mt-4">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search providers by name, type, address, or contact info..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 pr-9"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
+              <div className="flex gap-3 mt-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search providers by name, type, address, or contact info..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-9 pr-9"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+                <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+                  <SelectTrigger className="w-[180px]">
+                    <ArrowUpDown className="h-4 w-4 mr-2" />
+                    <SelectValue placeholder="Sort by" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+                    <SelectItem value="name-desc">Name (Z-A)</SelectItem>
+                    <SelectItem value="type">Type</SelectItem>
+                    <SelectItem value="address">Address</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </CardHeader>
@@ -203,7 +240,7 @@ export default function Providers() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredProviders.length === 0 && searchQuery ? (
+                  {sortedProviders.length === 0 && searchQuery ? (
                     <TableRow>
                       <TableCell colSpan={5} className="text-center py-12">
                         <Search className="h-12 w-12 mx-auto text-muted-foreground mb-3 opacity-50" />
@@ -217,7 +254,7 @@ export default function Providers() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    filteredProviders.map((provider: any) => {
+                    sortedProviders.map((provider: any) => {
                     const Icon = providerTypeIcons[provider.providerType as ProviderType];
                     return (
                       <TableRow key={provider.id}>
